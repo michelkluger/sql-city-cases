@@ -108,19 +108,30 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minm
 .edw textarea::selection{background:color-mix(in srgb,var(--blue) 30%,transparent);color:transparent}
 .k{color:var(--red);font-weight:600}.s{color:var(--blue)}.n{color:var(--green)}
 .res{background:#0d0d0f;color:#f2f2f2;border-radius:12px;padding:10px 14px;min-height:120px;overflow-x:auto;border:1px solid var(--line)}
-.res table{border-collapse:collapse;font:14px/1.4 "JetBrains Mono",monospace;width:100%}
-.res th{color:#ff6b78;text-align:left;font-weight:600;padding:4px 14px 7px 0;border-bottom:1px solid #333;white-space:nowrap}
-.res td{padding:4px 14px 4px 0;border-bottom:1px solid #222;white-space:nowrap}
+.res table{border-collapse:collapse;font:14px/1.4 "JetBrains Mono",monospace;width:auto;min-width:min(100%,320px)}
+.res th{color:#ff6b78;text-align:left;font-weight:600;padding:4px 28px 7px 8px;border-bottom:1px solid #333;white-space:nowrap}
+.res td{padding:4px 28px 4px 8px;border-bottom:1px solid #222;white-space:nowrap}
+.res th:first-child,.res td:first-child{padding-left:0}
+.res td.r,.res th.r{text-align:right}
+.res tr.x td{background:rgba(255,64,83,.16);color:#ffb3bb}
+.res tr.x td:first-child{box-shadow:inset 3px 0 #ff4053;padding-left:8px}
+.res .meta .bad{color:#ff8a95}
+.rh{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font:600 12px Inter,sans-serif;color:#a3a7ad;padding-bottom:8px;margin-bottom:6px;border-bottom:1px dashed #34363c}
+.rh>span{margin-right:4px;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.rh i{font:600 12px "JetBrains Mono",monospace;font-style:normal;color:#f2f2f2;background:#24262c;border-radius:5px;padding:2px 8px}
+.rh em{font-style:normal;margin-left:auto;color:#f2f2f2}
 .res td.r{text-align:right}
 .res td.null{color:#ff6b78;font-style:italic}
 .res .meta,.res .empty{color:#a3a7ad;font-size:13px;margin:8px 0 0}
 .res tr.f{animation:flip .3s calc(var(--i)*40ms) both}
 @keyframes flip{from{transform:rotateX(85deg);opacity:0}}
-.tbls{display:grid;gap:4px}
-.tbls div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
-.tbls button{min-height:32px;padding:0 9px;font:600 13px "JetBrains Mono",monospace}
+.tbls{display:grid;gap:6px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.tbls h3{font-size:17px}
+.tbls div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tbls button{min-height:30px;padding:0 9px;font:600 13px "JetBrains Mono",monospace}
 .tbls button.seen{border-color:var(--ink)}
-.tbls span{font:13px "JetBrains Mono",monospace;color:var(--mute)}
+.tbls button.cl{min-height:26px;padding:0 7px;font-weight:400;font-size:12px;border-width:1px;border-radius:6px;color:var(--mute);background:var(--soft);border-color:transparent}
+.tbls button.cl:hover{color:var(--ink);border-color:var(--ink)}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink)}
 .tabs button{border:0;border-radius:8px 8px 0 0;min-height:38px;padding:0 11px;background:none;color:var(--mute);font-size:14px}
 .tabs button.on{background:var(--ink);color:var(--bg)}
@@ -144,19 +155,31 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minm
 .bdg svg{width:36px;height:36px;display:block;margin:0 auto 3px}
 .bdg b{display:block;color:var(--ink);font-size:13px}
 .bdg div.off{opacity:.45}
-.lineup{flex:none;position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--ink);display:flex;gap:2px;padding:6px 12px;overflow-x:auto}
+.lineup{flex:none;position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;max-height:38vh;overflow-y:auto}
+.lineup[hidden],.stops:empty{display:none}
 .lineup.arrest{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
-.lineup .lb{flex:none;width:96px;display:grid;align-content:center;font-size:12px;color:var(--mute);line-height:1.25}
+.lineup .lb{flex:none;width:92px;display:grid;align-content:center;font-size:12px;color:var(--mute);line-height:1.25}
 .lineup .lb b{font:800 16px "Inter Tight",sans-serif;color:var(--ink)}
 .lineup.arrest .lb b{color:var(--red)}
-.face{flex:none;width:84px;min-height:0;padding:4px 2px;border:0;border-radius:10px;background:none;display:grid;justify-items:center;gap:3px;font-weight:600}
-.face svg{width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 3px var(--ring,var(--line))}
-.face .nm{font-size:12px;line-height:1.15;text-align:center}
-.face .tg{font:800 10px "Inter Tight",sans-serif;padding:1px 5px;border-radius:3px;color:#fff;background:var(--ring,transparent);min-height:14px}
-.face.victim,.face.witness{--ring:var(--blue)}.face.suspect{--ring:var(--red)}.face.prime{--ring:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
-.face.cleared{--ring:var(--green);opacity:.55}.face.unknown{opacity:.4}
+.face{flex:1 1 200px;max-width:270px;min-height:0;padding:6px 10px 6px 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-weight:400}
+.face svg{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 3px var(--ring,var(--line))}
+.face .fi{display:grid;gap:1px;line-height:1.2}
+.face .nm{font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.face .tg{font:800 10px "Inter Tight",sans-serif;padding:2px 6px;border-radius:4px;color:#fff;background:var(--ring);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.face .who{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face .who code{font-size:11px;background:var(--soft);padding:0 4px;border-radius:3px}
+.face .lt{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.face .lt b{color:var(--mute);font-weight:600}
+.face:not([title]) .lt{color:var(--mute);font-style:italic}
+.face.victim,.face.witness{--ring:var(--blue)}.face.suspect{--ring:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.face.prime{--ring:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.face.cleared{--ring:var(--green);flex:0 1 auto;opacity:.6}.face.cleared .lt,.face.cleared .who{display:none}
+.face.quiet{flex:none;grid-template-columns:30px auto;gap:7px;padding:4px 10px 4px 4px;max-width:none}.face.quiet svg{width:30px;height:30px;box-shadow:none}.face.quiet .who,.face.quiet .lt{display:none}.face.quiet .nm{font-weight:600;font-size:13px}
+.face.unknown{flex:none;display:block;padding:4px;opacity:.4;border-style:dashed}
 .face.open{background:var(--soft)}
-.face.nw .nm::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:3px;vertical-align:1px}
+.face.nw{animation:glow 1.4s ease-out 2}.face.nw .lt{font-weight:600}
+@keyframes glow{from{box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 55%,transparent)}to{box-shadow:0 0 0 12px transparent}}
+.lineup.arrest .face:not(.cleared):hover{border-color:var(--red)}
 #pop{position:fixed;z-index:20;width:min(300px,calc(100vw - 24px));background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;gap:8px}
 #pop[hidden]{display:none}
 #pop .hd{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}
@@ -187,6 +210,21 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .case small{color:var(--mute);font-size:13px}
 .case .sk{font:600 13px "JetBrains Mono",monospace}
 .case .stamp{justify-self:start;font:800 12px "Inter Tight",sans-serif;padding:2px 7px;border-radius:4px;border:2px solid var(--green);color:var(--green);transform:rotate(-3deg)}
+.case .bar,.hero .bar{display:block;height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:4px}
+.case .bar i,.hero .bar i{display:block;height:100%;background:var(--red)}
+.case.closed .bar i{background:var(--green)}
+.case.cur{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.case:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.18)}.case{transition:transform .15s,box-shadow .15s}
+.case.cur:hover{box-shadow:0 0 0 2px var(--red),0 8px 24px rgba(0,0,0,.18)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;text-align:left;padding:18px 24px;border-radius:16px;border:0;background:#e2001a;color:#fff;font-weight:400;min-height:0;margin:4px 0 6px;transition:transform .15s}
+.hero:hover{transform:translateY(-2px)}
+.hero .num{font-size:72px;font-weight:800;line-height:.85}
+.hero .hx{display:grid;gap:4px}
+.hero small{font-weight:600;opacity:.85;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.hero b{font:800 30px/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.hero .bar{background:rgba(255,255,255,.3);max-width:420px}.hero .bar i{background:#fff}
+.hero .cta{background:#fff;color:#e2001a;font-weight:800;border-radius:10px;padding:12px 18px;white-space:nowrap}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.hero .num{font-size:48px}}
 .case.soon{border-color:var(--line);border-style:dashed;opacity:.6;cursor:default}
 .case.soon .num{color:var(--mute)}
 .privacy{font-size:13px;color:var(--mute)}
@@ -204,10 +242,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .won .stars span{opacity:.35;color:#fff}
 .won ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:2px}
 .won p{margin:0;font-size:14px}
+.won .ww{font-size:15px}
 .won .go{background:#fff;border-color:#fff;color:#0d4f2f}
 .ev>div:has(>b.new){animation:fl 1.4s}
 .tl span.new{display:inline-block;animation:tin .5s}
-@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}.stops{grid-row:auto}.brand h1{font-size:19px}.stats{gap:4px 14px}.face{width:66px}.face svg{width:42px;height:42px}.lineup .lb{width:70px}}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}.stops{grid-row:auto}.brand h1{font-size:19px}.stats{gap:4px 14px}.face{width:66px}.face svg{width:42px;height:42px}.lineup .lb{width:70px}.face{flex:0 0 auto;grid-template-columns:36px;padding:4px}.face svg{width:36px;height:36px}.face .fi{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -251,16 +290,22 @@ const secs = () => K().t0 ? Math.round((Date.now() - K().t0) / 1000) : null;
 const exec = q => { const db = new SQL.Database(); try { db.run(C().seed); const r = db.exec(q); return r.length ? r[r.length - 1] : {columns: [], values: []}; } finally { db.close(); } };
 const key = row => JSON.stringify(row.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v));
 const bare = c => c.toLowerCase().replace(/^.*\./, '').replace(/\s+/g, '');
-function compare(u, e, ordered) {
-  if (!u.columns.length) return 'Your query returned no rows. Loosen a condition.';
-  if (u.columns.length !== e.columns.length) return 'I need ' + e.columns.length + ' column' + (e.columns.length > 1 ? 's' : '') + ' (' + e.columns.join(', ') + '), you gave me ' + u.columns.length + '.';
+// {why: null when correct, extra: row indexes that do not belong, missing: expected rows not found}
+function compare(u, e, ordered, q, ans) {
+  const out = {why: null, extra: null, missing: 0};
+  if (!u.columns.length) { out.why = 'Your query returned no rows. Loosen a condition.'; return out; }
+  if (u.columns.length !== e.columns.length) { out.why = 'I need ' + e.columns.length + ' column' + (e.columns.length > 1 ? 's' : '') + ' (' + esc(e.columns.join(', ')) + '), you gave me ' + u.columns.length + '.'; return out; }
   const map = e.columns.map(c => u.columns.map(bare).indexOf(bare(c)));
   const rows = map.every(i => i >= 0) && new Set(map).size === map.length ? u.values.map(r => map.map(i => r[i])) : u.values;
-  const a = rows.map(key), b = e.values.map(key);
-  if (a.length !== b.length) return 'I expected ' + b.length + ' row' + (b.length === 1 ? '' : 's') + ', you got ' + a.length + '. ' + (a.length > b.length ? 'Your filter lets too much through.' : 'Your filter is too strict.');
-  if (ordered && a.join() === b.join()) return null;
-  if ([...a].sort().join() === [...b].sort().join()) return ordered ? 'Right rows, wrong order. Check your ORDER BY.' : null;
-  return 'Right number of rows, but different values. Compare your conditions with the task.';
+  const a = rows.map(key), b = e.values.map(key), left = {};
+  b.forEach(x => { left[x] = (left[x] || 0) + 1; });
+  out.extra = new Set(); a.forEach((x, i) => { if (left[x] > 0) left[x]--; else out.extra.add(i); });
+  out.missing = Object.values(left).reduce((s, n) => s + n, 0);
+  if (a.length !== b.length) { out.why = rowsWhy(q, ans, a.length, b.length); return out; }
+  if (out.extra.size) { out.why = 'Right number of rows, but ' + out.extra.size + (out.extra.size === 1 ? ' row has' : ' rows have') + ' different values (marked red). Compare your conditions with the task.'; return out; }
+  out.extra = null;
+  if (ordered && a.join() !== b.join()) out.why = 'Right rows, wrong order. Check your ORDER BY.';
+  return out;
 }
 function friendly(m) {
   if (/no such column/.test(m)) return m + '. Check the spelling against the tables under the results.';
@@ -270,12 +315,13 @@ function friendly(m) {
   return m;
 }
 const fmt = v => v === null ? 'NULL' : typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : String(v);
-function table(r) {
+function table(r, cmp) {
   if (!r.columns.length) return '<p class="empty">No rows came back.</p>';
+  const x = cmp && cmp.extra, miss = cmp ? cmp.missing : 0;
   const num = r.values[0].map(v => typeof v === 'number');
-  return '<table><thead><tr>' + r.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
-    r.values.slice(0, 100).map((row, i) => '<tr class="f" style="--i:' + Math.min(i, 20) + '">' + row.map((v, j) => '<td class="' + (num[j] ? 'r' : '') + (v === null ? ' null' : '') + '">' + esc(fmt(v)) + '</td>').join('') + '</tr>').join('') +
-    '</tbody></table><p class="meta">' + r.values.length + ' row' + (r.values.length === 1 ? '' : 's') + '</p>';
+  return '<table><thead><tr>' + r.columns.map((c, j) => '<th class="' + (num[j] ? 'r' : '') + '">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+    r.values.slice(0, 100).map((row, i) => '<tr class="f' + (x && x.has(i) ? ' x' : '') + '" style="--i:' + Math.min(i, 20) + '">' + row.map((v, j) => '<td class="' + (num[j] ? 'r' : '') + (v === null ? ' null' : '') + '">' + esc(fmt(v)) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table><p class="meta">' + r.values.length + ' row' + (r.values.length === 1 ? '' : 's') + (x && x.size ? ' · <span class="bad">' + x.size + ' in red do not belong</span>' : '') + (x && miss && miss !== x.size ? ' · <span class="bad">' + miss + ' missing</span>' : '') + (r.values.length > 100 ? ' · first 100 shown' : '') + '</p>';
 }
 
 // ---------- drawing ----------
@@ -370,13 +416,22 @@ function renderTop() {
   }).join('');
 }
 function renderFiles() {
+  const started = c => S.cs[c.id] && !S.cs[c.id].caught && Object.keys(S.cs[c.id].done).length;
+  const nx = CASES.find(started) || CASES.find(c => !(S.cs[c.id] && S.cs[c.id].caught));
+  let hero = '';
+  if (nx) {
+    const k = S.cs[nx.id], done = k ? Object.keys(k.done).length : 0, on = started(nx), pct = Math.round(done / nx.steps.length * 100);
+    hero = '<button class="hero" data-case="' + nx.id + '"><span class="num">' + nx.n + '</span><span class="hx"><small>' + (on ? 'Continue where you left off' : nx.n === 1 ? 'Start here' : 'Next case') + '</small><b>' + esc(nx.title) + '</b>' +
+      '<span>' + (on ? 'Stop ' + (nx.steps[k.i].ch + 1) + ' of ' + nx.chapters.length + ' · ' + esc(nx.chapters[nx.steps[k.i].ch].n) + ' · ' + done + ' / ' + nx.steps.length + ' steps' : esc(nx.blurb)) + '</span>' +
+      (on ? '<span class="bar"><i style="width:' + pct + '%"></i></span>' : '') + '</span><span class="cta">' + (on ? 'Continue' : 'Open case') + ' →</span></button>';
+  }
   const cards = CASES.map(c => {
-    const k = S.cs[c.id], st = k ? caseStars(c, k) : 0, done = k ? Object.keys(k.done).length : 0;
-    return '<button class="case" data-case="' + c.id + '"><span class="num">' + c.n + '</span><h3>' + esc(c.title) + '</h3><small>' + esc(c.blurb) + '</small>' +
-      '<small>' + (k && k.caught ? '<span class="stamp">Closed</span> ' : done ? 'In progress · ' + done + ' / ' + c.steps.length + ' steps · ' : 'New · ' + c.steps.length + ' steps · ') + '★ ' + st + ' / ' + caseMax(c) + '</small></button>';
+    const k = S.cs[c.id], st = k ? caseStars(c, k) : 0, done = k ? Object.keys(k.done).length : 0, pct = Math.round(done / c.steps.length * 100);
+    return '<button class="case' + (c === nx ? ' cur' : '') + (k && k.caught ? ' closed' : '') + '" data-case="' + c.id + '"><span class="num">' + c.n + '</span><h3>' + esc(c.title) + '</h3><small>' + esc(c.blurb) + '</small>' +
+      '<small>' + (k && k.caught ? '<span class="stamp">Closed</span> ' : done ? 'In progress · ' + done + ' / ' + c.steps.length + ' steps · ' : 'New · ' + c.steps.length + ' steps · ') + '★ ' + st + ' / ' + caseMax(c) + '</small><span class="bar"><i style="width:' + (k && k.caught ? 100 : pct) + '%"></i></span></button>';
   }).join('') + G.SOON.map(c => '<div class="case soon"><span class="num">' + c.n + '</span><h3>' + esc(c.title) + '</h3><small>' + esc(c.place) + '</small><span class="sk">' + esc(c.skill) + '</span><small>Coming soon</small></div>').join('');
   $('#main').className = 'files';
-  $('#main').innerHTML = '<div class="col"><h2>Ten mysteries across Zürich</h2><p>Each case teaches new SQL through a real investigation. Start with case 1 if SQL is new to you.</p><div class="cases">' + cards + '</div>' +
+  $('#main').innerHTML = '<div class="col"><h2>Ten mysteries across Zürich</h2><p>Each case teaches new SQL through a real investigation. Start with case 1 if SQL is new to you.</p>' + hero + '<div class="cases">' + cards + '</div>' +
     '<p class="privacy">Your queries, hints and times are saved privately to this page so the challenges can be tuned to you.' + (DB ? '' : ' (Saving is off in this view.)') + '</p></div>';
   $('#lineup').hidden = true;
 }
@@ -387,8 +442,8 @@ function renderGame() {
       '<section class="col" aria-label="Query console"><div class="lbl"><label for="q">Your query</label><span>Ctrl + Enter runs it</span></div>' +
       '<div id="shape" class="shape"></div><div class="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="q" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>' +
       '<div class="acts"><button class="go" id="run">Run query</button><button id="reset">Reset editor</button></div><div id="fb"></div>' +
-      '<div class="res" id="out"></div><div class="tbls" id="schema"></div></section>' +
-      '<aside class="col notes" id="notes" aria-label="Case notes"></aside>';
+      '<div class="res"><div class="rh" id="goal"></div><div id="out"></div></div></section>' +
+      '<aside class="col notes" id="notes" aria-label="Case notes"><div class="tbls" id="schema"></div><div id="nb"></div></aside>';
     $('#q').addEventListener('input', () => { K().draft = $('#q').value; hl(); save(); });
     $('#q').addEventListener('scroll', () => { $('#hl').scrollTop = $('#q').scrollTop; });
     $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } });
@@ -403,7 +458,7 @@ function renderMis() {
     h = '<div class="ch"><span class="num">' + (c.chapters.length + 1) + '</span><div><b>Final stop</b><h2>Make the arrest</h2></div></div>';
     h += k.caught ? vogel(c.ending, 'good') + '<div class="acts"><button class="go" id="files2">Back to the case files</button></div>'
       : vogel('Everything you need is in your notes and the line-up below. Click a face, then arrest. Choose well: a wrong arrest costs the first-try badge.') + (k.react ? vogel(k.react.x, k.react.k) : '');
-    $('#mis').innerHTML = h; return;
+    $('#mis').innerHTML = h; renderGoal(); return;
   }
   const s = ST(), ids = chSteps(s.ch), d = k.done[k.i];
   const pot = s.kind === 'example' ? 0 : k.shown ? 1 : Math.max(1, 3 - k.fails - (k.hint ? 1 : 0));
@@ -413,6 +468,7 @@ function renderMis() {
   if (w) {
     const added = addedList(s), ex = s.kind === 'example';
     h += '<div class="won"><small>' + (ex ? 'Example done' : 'Solved') + ' · +' + w.xp + ' XP</small><div class="wt"><b>' + (ex ? 'Good. Now you try.' : w.stars === 3 ? 'Perfect.' : w.stars === 2 ? 'Solved.' : 'Got there.') + '</b>' + (ex ? '' : '<span class="stars">' + starStr(w.stars, 3) + '</span>') + '</div>' +
+      '<p class="ww"><b>Vogel:</b> ' + facts(s.win) + '</p>' +
       (added.length ? '<ul>' + added.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '') +
       (ex ? '<p>Next: a task like this example. Change it to answer the new question.</p>' : '') +
       '<div class="acts"><button class="go" id="next">' + nextLabel() + ' →</button></div></div>';
@@ -431,6 +487,15 @@ function renderMis() {
   h += '<div class="acts">' + (k.i > 0 ? '<button id="prev">Back</button>' : '') + (d && !w ? '<button class="go" id="next">' + nextLabel() + '</button>' : '') + '</div>';
   $('#mis').innerHTML = h;
   $('#fb').innerHTML = k.react ? vogel(k.react.x, k.react.k) : '';
+  renderGoal();
+}
+// The shape of the right answer (columns and row count), never its values.
+const goals = {};
+function renderGoal() {
+  const k = K(), s = ST(), el = $('#goal'); if (!el) return;
+  if (k.view !== 'step' || s.kind === 'example') { el.innerHTML = '<span>' + (k.view === 'step' ? 'Example result' : 'Free console: ask the data anything') + '</span>'; return; }
+  const id = S.cid + k.i, e = goals[id] || (goals[id] = exec(s.a)), n = e.values.length;
+  el.innerHTML = '<span>Goal</span>' + e.columns.map(c => '<i>' + esc(c) + '</i>').join('') + '<em>' + n + ' row' + (n === 1 ? '' : 's') + '</em>';
 }
 // The nearest example before this step: the pattern the task asks you to adapt.
 function exampleFor() {
@@ -459,11 +524,11 @@ function renderNotes() {
   } else {
     h += '<div class="bdg">' + BADGES.map(b => '<div class="' + (S.badges.includes(b[0]) ? '' : 'off') + '">' + medal(S.badges.includes(b[0])) + '<b>' + esc(b[1]) + '</b>' + esc(b[2]) + '</div>').join('') + '</div>';
   }
-  $('#notes').innerHTML = h;
+  $('#nb').innerHTML = h;
 }
 function renderSchema() {
   const seen = S.seen[S.cid] || [];
-  $('#schema').innerHTML = '<div class="lbl"><span>Tables in this case: click one to preview it</span></div>' + C().tables.map(t => '<div><button data-t="' + t + '" class="' + (seen.includes(t) ? 'seen' : '') + '">' + t + '</button><span>' + (COLS[S.cid][t] || []).join(' · ') + '</span></div>').join('');
+  $('#schema').innerHTML = '<h3>Tables</h3><p class="worth">Click a table to see it, a column to type it into your query.</p>' + C().tables.map(t => '<div><button data-t="' + t + '" class="' + (seen.includes(t) ? 'seen' : '') + '">' + t + '</button>' + (COLS[S.cid][t] || []).map(c => '<button class="cl" data-col="' + esc(c) + '" aria-label="Insert ' + esc(t + '.' + c) + '">' + esc(c) + '</button>').join('') + '</div>').join('');
 }
 function renderLineup() {
   const B = board(), k = K(), L = C().lineup, arrest = k.view === 'arrest' && !k.caught;
@@ -472,8 +537,11 @@ function renderLineup() {
     Object.keys(L).map(id => {
       const P = B.p[id] || {tags: [], st: ''}, p = L[id];
       if (!B.reveal) return '<div class="face unknown">' + av(null) + '<span class="nm">?</span><span class="tg"></span></div>';
-      const st = P.st === 'caught' ? 'prime' : P.st;
-      return '<button class="face ' + st + (P.nw ? ' nw' : '') + (pop === id ? ' open' : '') + '" data-face="' + id + '" id="ref-p' + id + '" aria-label="' + esc(p.n) + (P.st ? ', ' + STAMP[P.st] : '') + '">' + av(p.av) + '<span class="nm">' + esc(p.n) + '</span><span class="tg">' + (P.st ? STAMP[P.st] : '') + '</span></button>';
+      const st = P.st === 'caught' ? 'prime' : P.st, tag = P.tags[P.tags.length - 1], who = WHO[S.cid][id];
+      const quiet = !P.st && !tag;
+      return '<button class="face ' + st + (quiet ? ' quiet' : '') + (P.nw ? ' nw' : '') + (pop === id ? ' open' : '') + '" data-face="' + id + '" id="ref-p' + id + '" aria-label="' + esc(p.n) + (P.st ? ', ' + STAMP[P.st] : '') + '"' + (tag ? ' title="' + esc(P.tags.join(' · ')) + '"' : '') + '>' + av(p.av) +
+        '<span class="fi"><span class="nm">' + esc(p.n) + (P.st ? ' <span class="tg">' + STAMP[P.st] + '</span>' : '') + '</span><span class="who">' + esc(p.d.replace(/^\d+ · /, '')) + (who ? ' · <code>' + esc(who) + '</code>' : '') + '</span>' +
+        '<span class="lt">' + (tag ? esc(tag) + (P.tags.length > 1 ? ' <b>+' + (P.tags.length - 1) + '</b>' : '') : 'No facts yet') + '</span></span></button>';
     }).join('');
 }
 function openPop(id) {
@@ -549,6 +617,11 @@ function hl() {
   $('#hl').scrollTop = $('#q').scrollTop;
 }
 function setQ(v) { $('#q').value = v; K().draft = v; hl(); }
+// Types a column name at the cursor; the textarea keeps its selection while the button has focus.
+function insertCol(c) {
+  const t = $('#q'), a = t.selectionStart, b = t.selectionEnd, pre = t.value.slice(0, a), gap = pre && !/[\s(,.]$/.test(pre) ? ' ' : '';
+  setQ(pre + gap + c + t.value.slice(b)); t.focus(); t.selectionStart = t.selectionEnd = a + gap.length + c.length;
+}
 
 // ---------- play ----------
 function openCase(id) {
@@ -560,7 +633,7 @@ function openCase(id) {
 }
 function go(i) {
   const k = K(); closeDlg();
-  k.i = i; k.view = 'step'; k.won = null; k.fails = 0; k.hint = 0; k.shown = 0; k.react = null; k.t0 = Date.now();
+  k.i = i; k.view = 'step'; k.won = null; k.lastQ = null; k.fails = 0; k.hint = 0; k.shown = 0; k.react = null; k.t0 = Date.now();
   render();
   if (ST().q) setQ(ST().q);
   else if (ST().kind === 'try' && exampleFor()) setQ(exampleFor().q);
@@ -578,7 +651,7 @@ function solve() {
   if (k.done[k.i]) { k.react = {k: 'good', x: 'Still correct. Play with it as much as you like.'}; return; }
   const stars = s.kind === 'example' ? 0 : k.shown ? 1 : Math.max(1, 3 - k.fails - (k.hint ? 1 : 0));
   const xp = s.kind === 'example' ? BASE.example : BASE[s.kind] * stars;
-  k.done[k.i] = [stars, xp]; k.last = k.i; k.react = {k: 'good', x: s.win};
+  k.done[k.i] = [stars, xp]; k.last = k.i; k.react = null;
   k.max = Math.max(k.max, Math.min(k.i + 1, C().steps.length - 1));
   logEv('solved', {stars: stars, xp: xp, fails: k.fails, hint: k.hint, shown: k.shown, secs: secs()});
   addXP(xp);
@@ -595,12 +668,17 @@ function solve() {
 function run() {
   if (!SQL || !S.cid) return;
   const k = K(), q = $('#q').value, s = ST();
+  const graded = k.view === 'step' && s.kind !== 'example' && !k.done[k.i], nq = q.replace(/\s+/g, ' ').replace(/;\s*$/, '').trim().toLowerCase();
+  if (graded && nq === k.lastQ) {
+    k.react = {k: '', x: 'Same query as your last try, so the answer would be the same. Change one thing, then run it.'};
+    logEv('run', {q: q, outcome: 'repeat', secs: secs()}); renderMis(); save(); return;
+  }
   let r;
   try { r = exec(q); }
   catch (e) {
     award('oops');
     const step = k.view === 'step' && s.kind !== 'example' && !k.done[k.i];
-    if (step) k.fails++;
+    if (step) { k.fails++; k.lastQ = nq; }
     const tip = sqlCoach(q, e.message, COLS[S.cid]);
     k.react = {k: 'bad', x: tip ? tip + '<small class="dberr">Database: ' + esc(e.message) + '</small>' : esc(friendly(e.message))};
     logEv('run', {q: q, outcome: 'error', why: e.message, secs: secs()});
@@ -627,9 +705,10 @@ function run() {
     logEv('run', {q: q, outcome: 'unchanged', secs: secs()});
     k.react = {k: '', x: 'That is still the example. Change the yellow parts to fit your mission, then run it.'};
   } else {
-    const why = compare(r, exec(s.a), s.ordered);
-    logEv('run', {q: q, outcome: why ? 'wrong' : 'ok', why: why || '', secs: secs()});
-    if (why) { if (!k.done[k.i]) k.fails++; const tip = sqlCoach(q, null, COLS[S.cid]); k.react = {k: 'bad', x: esc(why) + (tip ? '<br>' + tip : '')}; }
+    const cmp = compare(r, exec(s.a), s.ordered, q, s.a), why = cmp.why;
+    logEv('run', {q: q, outcome: why ? 'wrong' : 'ok', why: (why || '').replace(/<[^>]+>/g, ''), secs: secs()});
+    if (why) $('#out').innerHTML = table(r, cmp);
+    if (why) { if (!k.done[k.i]) { k.fails++; k.lastQ = nq; } const tip = /GROUP BY/.test(why) ? null : sqlCoach(q, null, COLS[S.cid]); k.react = {k: 'bad', x: why + (tip ? '<br>' + tip : '')}; }
     else if (!k.done[k.i]) { solve(); return; }
     else k.react = {k: 'good', x: 'Still correct.'};
   }
@@ -654,7 +733,7 @@ function accuse(id) {
     renderMis(); save();
   }
 }
-const COLS = {};
+const COLS = {}, WHO = {};
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (pop !== null && !e.target.closest('#pop') && !(b && b.dataset.face)) closePop();
@@ -679,6 +758,7 @@ document.addEventListener('click', e => {
     const el = document.getElementById('ref-' + d.ref);
     if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   }
+  else if (d.col) insertCol(d.col);
   else if (d.t) { setQ('SELECT * FROM ' + d.t + ';'); run(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
@@ -693,7 +773,10 @@ function start(data) {
   Promise.all([initSqlJs(), Promise.all(G.CASE_FILES.map(load))]).then(([lib, cs]) => {
     SQL = lib; CASES = cs;
     if (S.cid && !C()) S.cid = null;
-    CASES.forEach(c => { const db = new SQL.Database(); db.run(c.seed); COLS[c.id] = {}; c.tables.forEach(t => { COLS[c.id][t] = db.exec('PRAGMA table_info(' + t + ')')[0].values.map(r => r[1]); }); db.close(); });
+    CASES.forEach(c => { const db = new SQL.Database(); db.run(c.seed); COLS[c.id] = {}; c.tables.forEach(t => { COLS[c.id][t] = db.exec('PRAGMA table_info(' + t + ')')[0].values.map(r => r[1]); });
+      WHO[c.id] = {};
+      Object.keys(c.lineup).forEach(id => { const t = c.tables.find(t => COLS[c.id][t].includes('id') && (db.exec('SELECT * FROM ' + t + ' WHERE id = ?', [+id])[0] || {values: [[]]}).values[0].includes(c.lineup[id].n)); if (t) WHO[c.id][id] = t + ' #' + id; });
+      db.close(); });
     if (S.cid) openCase(S.cid); else render();
   }).catch(() => { $('#main').innerHTML = '<p style="padding:16px">The case files did not load. Check your connection and reload.</p>'; });
 }

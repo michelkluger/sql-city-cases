@@ -71,6 +71,7 @@
       let m;
       if (from && (m = from.t.match(AGG))) return code(m[1].toUpperCase() + '(…)') + ' is something you want to <strong>see</strong> in the result, so it goes in the SELECT list, before FROM, separated by a comma.';
       if (where && (m = where.t.match(AGG))) return 'WHERE checks one row at a time, before any grouping, so it cannot use ' + code(m[1].toUpperCase() + '(…)') + '. Filter groups with HAVING, after GROUP BY.';
+      if ((m = seg.t.match(/\b(having|where|and|or)\s*(<=|>=|<>|!=|<|>|=)/i))) return code(m[1].toUpperCase()) + ' needs something on the left of ' + code(m[2]) + ': what are you comparing? A column, or a count like ' + code('COUNT(*)') + '.';
       if (where && /(=|<>|!=)\s*null\b/i.test(where.q)) return 'Nothing is equal to NULL, not even NULL. Write ' + code('IS NULL') + ' or ' + code('IS NOT NULL') + '.';
       if (sel) {
         const items = sel.t.split(',').map(x => x.trim().replace(/^distinct\s+/i, '')).filter(Boolean);
@@ -110,6 +111,23 @@
     return null;
   }
 
+  // GROUP BY items of the query's first SELECT, lowercased, table prefixes dropped.
+  function groupCols(q) {
+    const seg = segments(q)[0], g = part(seg, clauses(seg), 'GROUP BY');
+    return g ? g.q.replace(/;\s*$/, '').split(',').map(x => x.trim().toLowerCase().replace(/^\w+\./, '').replace(/\s+/g, ' ')).filter(Boolean) : [];
+  }
+  // Why the row count is off. Names the grouping when that is the cause, instead of blaming a filter that may not exist.
+  function rowsWhy(q, ans, got, want) {
+    const base = 'I expected ' + want + ' row' + (want === 1 ? '' : 's') + ', you got ' + got + '. ';
+    const g = groupCols(q), ga = groupCols(ans), same = g.length === ga.length && g.every(x => ga.includes(x));
+    if (ga.length && !g.length) return base + 'The task wants one row per ' + ga.map(code).join(' and ') + '. That needs a ' + code('GROUP BY') + '.';
+    if (ga.length && !same) return base + 'You make one row per ' + g.map(code).join(' and ') + ', but the task wants one row per ' + ga.map(code).join(' and ') + '. Change your ' + code('GROUP BY') + '.';
+    if (!ga.length && g.length) return base + 'Your ' + code('GROUP BY') + ' squeezes rows together, but this task wants single rows.';
+    const used = sqlShape(q).used, cond = used.has('WHERE') || used.has('HAVING');
+    if (got > want) return base + (cond ? 'A condition lets too many rows through.' : 'Something should keep fewer rows: a condition, a ' + code('LIMIT') + ' or ' + code('DISTINCT') + '?');
+    return base + (cond ? 'A condition is too strict, or a JOIN drops rows.' : 'Something drops rows. Check your JOIN.');
+  }
+
   // Character ranges of the example that the answer changes: [[start, end], ...]. Empty when nearly everything changes.
   function markRanges(ex, ans) {
     const tok = s => { const out = []; const re = /'(?:[^']|'')*'|\w+|[^\s\w]/g; let m; while ((m = re.exec(s))) out.push({v: m[0].toLowerCase(), at: m.index, len: m[0].length}); return out; };
@@ -133,5 +151,5 @@
     return {html: h + esc(ex.slice(last)), marked};
   }
 
-  Object.assign(root, {sqlShape, sqlCoach, markDiff, markRanges});
+  Object.assign(root, {sqlShape, sqlCoach, markDiff, markRanges, groupCols, rowsWhy});
 })(typeof window !== 'undefined' ? window : globalThis);
