@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node tests/check-answers.mjs"
+    "test": "node tests/check-answers.mjs && node tests/coach.test.mjs"
   },
   "devDependencies": {
     "sql.js": "1.10.3"

@@ -19,6 +19,7 @@ Then open the printed address. Opening `index.html` straight from disk will not 
 ## Layout
 
 - `index.html`: the game engine and the styles.
+- `coach.js`: explains common SQL mistakes in plain words, draws the clause-order strip, and marks what to change in an example. Tested by `tests/coach.test.mjs`.
 - `cases/NN-id.json`: one case each. It holds the seed SQL, the line-up, the stops, and steps with their answers and story effects.
 - `tests/check-answers.mjs`: runs every answer against its case database. It checks that nothing errors, no answer comes back empty, and the last step names the culprit.
 
