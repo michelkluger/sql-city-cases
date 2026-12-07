@@ -156,6 +156,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minm
 #pop ul{margin:0;padding-left:18px;font-size:14px}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
+/* dock the result dialog over the task column so the query result stays visible */
+@media(min-width:721px){dialog{margin:0;left:16px;top:80px;width:min(380px,calc(50vw - 24px))}dialog::backdrop{background:rgba(0,0,0,.15)}}
 .dh{background:#e2001a;color:#fff;padding:16px 20px}
 .dh h2{font-size:30px;font-weight:800}
 .dh .stars{font-size:26px;letter-spacing:3px;color:#ffd34d}
@@ -456,6 +458,8 @@ function dialog(head, body, buttons) {
   const d = $('#dlg');
   d.innerHTML = '<div class="dh">' + head + '</div><div class="dbody">' + body + '</div><div class="dfoot">' + buttons + '</div>';
   if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  const m = document.querySelector('main'), top = m ? m.getBoundingClientRect().top : 80;
+  if (innerWidth > 720) { d.style.top = top + 'px'; d.style.maxHeight = (innerHeight - top - 16) + 'px'; }
   const p = d.querySelector('.go'); if (p) p.focus();
 }
 function closeDlg() { const d = $('#dlg'); if (d.open) d.close(); }
