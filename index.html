@@ -186,6 +186,17 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .toast{background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 13px;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tin .3s ease-out}
 .toast small{display:block;font-weight:400;opacity:.8}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}}
+.won{border-radius:12px;background:#157347;color:#fff;padding:12px 14px;display:grid;gap:8px;animation:tin .35s}
+.won small{font-weight:600;opacity:.9}
+.won .wt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.won .wt b{font-size:26px;font-weight:800}
+.won .stars{font-size:22px;letter-spacing:2px;color:#ffd34d}
+.won .stars span{opacity:.35;color:#fff}
+.won ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:2px}
+.won p{margin:0;font-size:14px}
+.won .go{background:#fff;border-color:#fff;color:#0d4f2f}
+.ev>div:has(>b.new){animation:fl 1.4s}
+.tl span.new{display:inline-block;animation:tin .5s}
 @media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}.stops{grid-row:auto}.brand h1{font-size:19px}.stats{gap:4px 14px}.face{width:66px}.face svg{width:42px;height:42px}.lineup .lb{width:70px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -387,7 +398,14 @@ function renderMis() {
   const pot = s.kind === 'example' ? 0 : k.shown ? 1 : Math.max(1, 3 - k.fails - (k.hint ? 1 : 0));
   h += '<div class="ch"><span class="num">' + (s.ch + 1) + '</span><div><b>Stop ' + (s.ch + 1) + ' · step ' + (ids.indexOf(k.i) + 1) + ' of ' + ids.length + '</b><h2>' + esc(c.chapters[s.ch].n) + '</h2><div class="dots">' +
     ids.map(i => '<i class="' + (k.done[i] ? 'ok' : '') + (i === k.i ? ' now' : '') + '">' + (k.done[i] ? (c.steps[i].kind === 'example' ? '✓' : '★'.repeat(k.done[i][0])) : ids.indexOf(i) + 1) + '</i>').join('') + '</div></div></div>';
-  h += vogel(s.say);
+  const w = k.won && k.won.i === k.i ? k.won : null;
+  if (w) {
+    const added = addedList(s), ex = s.kind === 'example';
+    h += '<div class="won"><small>' + (ex ? 'Example done' : 'Solved') + ' · +' + w.xp + ' XP</small><div class="wt"><b>' + (ex ? 'Good. Now you try.' : w.stars === 3 ? 'Perfect.' : w.stars === 2 ? 'Solved.' : 'Got there.') + '</b>' + (ex ? '' : '<span class="stars">' + starStr(w.stars, 3) + '</span>') + '</div>' +
+      (added.length ? '<ul>' + added.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '') +
+      (ex ? '<p>Next: a task like this example. Change it to answer the new question.</p>' : '') +
+      '<div class="acts"><button class="go" id="next">' + nextLabel() + ' →</button></div></div>';
+  } else h += vogel(s.say);
   if (s.kind === 'example') {
     h += '<div class="box"><header><span>Example: run it, then read it</span><span>' + (d ? '✓ done' : '+' + BASE.example + ' XP') + '</span></header><div><h3>' + s.title + '</h3><pre>' + esc(s.q) + '</pre>' +
       '<div class="read"><b>Read it aloud</b>' + s.read + '</div><p>' + s.explain + '</p>' +
@@ -399,7 +417,7 @@ function renderMis() {
       (k.hint && !d ? '<div class="hint"><b>Hint:</b> ' + s.hint + '</div>' : '') +
       (d ? '' : '<div class="acts"><button id="hint"' + (k.hint ? ' disabled' : '') + '>Hint (−1 ★)</button>' + (k.fails >= 2 ? '<button id="ans">Show answer</button>' : '') + '</div>') + '</div></div>';
   }
-  h += '<div class="acts">' + (k.i > 0 ? '<button id="prev">Back</button>' : '') + (d ? '<button class="go" id="next">' + nextLabel() + '</button>' : '') + '</div>';
+  h += '<div class="acts">' + (k.i > 0 ? '<button id="prev">Back</button>' : '') + (d && !w ? '<button class="go" id="next">' + nextLabel() + '</button>' : '') + '</div>';
   $('#mis').innerHTML = h;
   $('#fb').innerHTML = k.react ? vogel(k.react.x, k.react.k) : '';
 }
@@ -501,7 +519,7 @@ function openCase(id) {
 }
 function go(i) {
   const k = K(); closeDlg();
-  k.i = i; k.view = 'step'; k.fails = 0; k.hint = 0; k.shown = 0; k.react = null; k.t0 = Date.now();
+  k.i = i; k.view = 'step'; k.won = null; k.fails = 0; k.hint = 0; k.shown = 0; k.react = null; k.t0 = Date.now();
   render();
   if (ST().q) setQ(ST().q);
   $('#out').innerHTML = '<p class="empty">Results show up here.</p>';
@@ -526,8 +544,11 @@ function solve() {
   const ids = chSteps(s.ch);
   if (ids.every(i => k.done[i]) && ids.every(i => C().steps[i].kind === 'example' || k.done[i][0] === 3)) award('clean');
   if (s.fx) S.tab = 'notes';
+  const lastOfCh = ids[ids.length - 1] === k.i;
+  // ordinary steps celebrate inline so the result stays visible; stop and case milestones keep the dialog
+  k.won = lastOfCh ? null : {i: k.i, stars: stars, xp: xp};
   render();
-  solvedDialog(stars, xp);
+  if (lastOfCh) solvedDialog(stars, xp); else { const b = $('#mis #next'); if (b) b.focus({preventScroll: true}); }
 }
 function run() {
   if (!SQL || !S.cid) return;
