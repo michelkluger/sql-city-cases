@@ -4,6 +4,8 @@ Learn SQL by solving ten mysteries across Zürich. Each case is a small SQLite d
 
 Everything runs in the browser through [sql.js](https://github.com/sql-js/sql.js). There is no server.
 
+**Play it:** https://michelkluger.github.io/sql-city-cases/
+
 ## Run it
 
 Serve the folder with any static server, for example:
