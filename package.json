@@ -1,0 +1,11 @@
+{
+  "name": "sql-city-cases",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/check-answers.mjs"
+  },
+  "devDependencies": {
+    "sql.js": "1.10.3"
+  }
+}

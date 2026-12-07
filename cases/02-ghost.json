@@ -1,0 +1,440 @@
+{
+ "id": "ghost",
+ "n": 2,
+ "title": "Ghost tickets",
+ "blurb": "Inspectors keep finding tickets nobody ever sold. Lots of GROUP BY and JOIN practice, plus LEFT JOIN and NULL.",
+ "seed": "\nCREATE TABLE machines(id TEXT PRIMARY KEY, location TEXT);\nINSERT INTO machines VALUES ('M1','Hall East'),('M2','Hall West'),('M3','Sihlquai'),('M4','Löwenstrasse'),('M5','Shopville');\nCREATE TABLE staff(id INTEGER PRIMARY KEY, name TEXT, role TEXT, age INTEGER);\nINSERT INTO staff VALUES (1,'Reto Wyss','technician',44),(2,'Lara Steiner','technician',31),(3,'Urs Kälin','inspector',55),(4,'Selin Arslan','inspector',29),(5,'Beat Gerber','cleaner',62),(6,'Noemi Fischer','station manager',47);\nCREATE TABLE sales(id INTEGER PRIMARY KEY, machine_id TEXT, day TEXT, time TEXT, ticket_no TEXT, price_chf REAL, kind TEXT);\nINSERT INTO sales VALUES\n(1,'M1','Mon','07:02','T-1001',4.4,'single'),(2,'M2','Mon','07:15','T-1002',8.8,'day pass'),(3,'M4','Mon','07:20','T-1003',4.4,'single'),\n(4,'M3','Mon','08:05','T-1004',8.8,'day pass'),(5,'M5','Mon','09:30','T-1005',4.4,'single'),(6,'M1','Mon','12:10','T-1006',2.8,'short hop'),\n(7,'M4','Mon','17:45','T-1007',8.8,'day pass'),(8,'M2','Tue','06:55','T-1008',4.4,'single'),(9,'M1','Tue','07:40','T-1009',8.8,'day pass'),\n(10,'M3','Tue','08:20','T-1010',2.8,'short hop'),(11,'M5','Tue','12:00','T-1011',8.8,'day pass'),(12,'M1','Tue','16:30','T-1012',4.4,'single'),\n(13,'M2','Wed','07:05','T-1013',4.4,'single'),(14,'M5','Wed','08:10','T-1014',8.8,'day pass'),(15,'M3','Wed','09:00','T-1015',4.4,'single'),\n(16,'M1','Wed','11:45','T-1016',2.8,'short hop'),(17,'M2','Wed','17:20','T-1017',8.8,'day pass');\nCREATE TABLE checks(id INTEGER PRIMARY KEY, day TEXT, time TEXT, train TEXT, ticket_no TEXT, machine_id TEXT, passenger TEXT, inspector_id INTEGER);\nINSERT INTO checks VALUES\n(1,'Mon','07:30','S8','T-1001','M1','Jana Keller',3),(2,'Mon','07:50','S3','T-1003','M4','Luca Meyer',3),(3,'Mon','08:30','IC1','T-1004','M3','Eva Roth',4),\n(4,'Mon','18:05','S12','T-1007','M4','Tim Baer',4),(5,'Tue','07:12','S8','T-4401','M4','Pia Sutter',3),(6,'Tue','07:55','IC5','T-1009','M1','Marc Huber',4),\n(7,'Tue','08:40','S3','T-4402','M4','Jan Moser',3),(8,'Tue','09:15','S5','T-1010','M3','Lina Frey',4),(9,'Tue','12:30','IR36','T-1011','M5','Ivo Graf',3),\n(10,'Tue','17:10','S8','T-4403','M4','Kai Lang',4),(11,'Wed','07:20','S12','T-1013','M2','Mila Roth',3),(12,'Wed','07:45','S3','T-4404','M4','Noah Weber',4),\n(13,'Wed','08:35','IC1','T-1014','M5','Sina Kunz',3),(14,'Wed','09:20','S8','T-4405','M4','Ella Vogt',4),(15,'Wed','12:05','S5','T-1016','M1','Leo Brun',3),\n(16,'Wed','17:40','S12','T-4406','M4','Ben Ott',3);\nCREATE TABLE service(id INTEGER PRIMARY KEY, machine_id TEXT, staff_id INTEGER, day TEXT, time TEXT, task TEXT, scheduled INTEGER);\nINSERT INTO service VALUES\n(1,'M1',2,'Mon','10:00','paper refill',1),(2,'M2',2,'Mon','10:40','paper refill',1),(3,'M4',1,'Mon','22:40','firmware update',0),\n(4,'M3',1,'Tue','14:00','screen repair',1),(5,'M4',2,'Tue','10:15','paper refill',1),(6,'M5',2,'Wed','09:50','paper refill',1),\n(7,'M1',1,'Wed','13:30','coin jam',1);\n",
+ "tables": [
+  "machines",
+  "staff",
+  "sales",
+  "checks",
+  "service"
+ ],
+ "culprit": "1",
+ "lineup": {
+  "1": {
+   "n": "Reto Wyss",
+   "d": "44 · technician",
+   "av": {
+    "s": "#f0c4a0",
+    "h": "#5a3a22",
+    "hs": "short",
+    "c": "#2f5d50",
+    "b": 1
+   }
+  },
+  "2": {
+   "n": "Lara Steiner",
+   "d": "31 · technician",
+   "av": {
+    "s": "#f5d2b5",
+    "h": "#e0b45c",
+    "hs": "long",
+    "c": "#2f5d50"
+   }
+  },
+  "3": {
+   "n": "Urs Kälin",
+   "d": "55 · inspector",
+   "av": {
+    "s": "#e9bb94",
+    "h": "#9a9a9a",
+    "hs": "cap",
+    "c": "#1f3b70",
+    "cap": "#1f3b70",
+    "g": 1
+   }
+  },
+  "4": {
+   "n": "Selin Arslan",
+   "d": "29 · inspector",
+   "av": {
+    "s": "#c99470",
+    "h": "#1d1410",
+    "hs": "bun",
+    "c": "#1f3b70"
+   }
+  },
+  "5": {
+   "n": "Beat Gerber",
+   "d": "62 · cleaner",
+   "av": {
+    "s": "#efc6a6",
+    "h": "#d0d0d0",
+    "hs": "bald",
+    "c": "#e46b1d",
+    "b": 1
+   }
+  },
+  "6": {
+   "n": "Noemi Fischer",
+   "d": "47 · station manager",
+   "av": {
+    "s": "#a5704f",
+    "h": "#2a1b12",
+    "hs": "curly",
+    "c": "#222"
+   }
+  }
+ },
+ "wrong": {
+  "2": "Lara visited M4 on Tuesday at 10:15, three hours after the first ghost ticket.",
+  "3": "Urs finds the ghost tickets, he does not print them. He never touched a machine.",
+  "4": "Selin is an inspector. She never touched a machine.",
+  "5": "Beat never touched a machine.",
+  "6": "Noemi never serviced a machine.",
+  "_": "Nothing ties them to M4."
+ },
+ "ending": "Reto Wyss installed rogue firmware on machine M4 on Monday night. From then on M4 printed real-looking tickets without logging the sale, and Reto emptied the cash box. The railway pulled M4 out the same day.",
+ "chapters": [
+  {
+   "n": "Count the sales",
+   "skill": {
+    "t": "GROUP BY two columns · HAVING",
+    "c": "SELECT machine_id, day, COUNT(*)\nFROM sales GROUP BY machine_id, day;",
+    "r": "Group by several columns for finer counts."
+   }
+  },
+  {
+   "n": "Join the logs",
+   "skill": {
+    "t": "JOIN + GROUP BY · 3 tables",
+    "c": "SELECT staff.name, COUNT(*)\nFROM checks JOIN staff ON staff.id = checks.inspector_id\nGROUP BY staff.name;",
+    "r": "Join first, then group the joined rows."
+   }
+  },
+  {
+   "n": "Find the ghosts",
+   "skill": {
+    "t": "LEFT JOIN · IS NULL",
+    "c": "SELECT checks.ticket_no\nFROM checks LEFT JOIN sales ON sales.ticket_no = checks.ticket_no\nWHERE sales.id IS NULL;",
+    "r": "Keep every left row; missing matches become NULL."
+   }
+  },
+  {
+   "n": "Close in",
+   "skill": {
+    "t": "OR · ( )",
+    "c": "SELECT * FROM service\nWHERE machine_id = 'M4'\n  AND (day = 'Mon' OR (day = 'Tue' AND time < '07:12'));",
+    "r": "Brackets decide what OR groups together."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Sales per machine",
+   "say": "Case 2, rookie. Inspectors found tickets that look real, but no machine ever sold them. We call them ghost tickets. Start with the sales.",
+   "q": "SELECT machine_id, COUNT(*) AS sold\nFROM sales\nGROUP BY machine_id;",
+   "read": "For each machine, give me its id and how many tickets it sold.",
+   "explain": "Same as in case 1: <code>GROUP BY</code> makes one row per machine, <code>COUNT(*)</code> counts its sales.",
+   "win": "M4 sold only 2 tickets. Every other machine sold more.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "e": "m4",
+     "x": "Machine M4 (Löwenstrasse) sold only 2 tickets in 3 days.",
+     "k": "crime",
+     "l": "Quiet machine"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Money per machine",
+   "say": "Same grouping, but add up the money instead of counting.",
+   "task": "Show each <code>machine_id</code> and the total of its <code>price_chf</code>.",
+   "hint": "<code>SELECT machine_id, SUM(price_chf) FROM sales GROUP BY …</code>",
+   "a": "SELECT machine_id, SUM(price_chf) FROM sales GROUP BY machine_id;",
+   "win": "M4 earned 13.20 francs, the least of all five machines."
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Sales per day",
+   "say": "Is it a slow week, or just one machine?",
+   "task": "Show each <code>day</code> and how many tickets were sold that day.",
+   "hint": "Group by <code>day</code> this time.",
+   "a": "SELECT day, COUNT(*) FROM sales GROUP BY day;",
+   "win": "Five to seven sales a day. A normal week, so it is not the whole station."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Per machine, per day",
+   "say": "Let us see each machine day by day.",
+   "task": "Show <code>machine_id</code>, <code>day</code> and the number of sales for every machine and day that had sales.",
+   "learn": "<code>GROUP BY</code> takes several columns: <code>GROUP BY a, b</code> makes one row per combination.",
+   "hint": "<code>GROUP BY machine_id, day</code>",
+   "a": "SELECT machine_id, day, COUNT(*) FROM sales GROUP BY machine_id, day;",
+   "win": "M4 has rows for Monday only. Since Tuesday it has logged nothing.",
+   "fx": [
+    {
+     "e": "m4",
+     "x": "M4 (Löwenstrasse) logged 2 sales on Monday, then nothing on Tuesday or Wednesday.",
+     "k": "crime",
+     "l": "Quiet machine"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "The slow machines",
+   "say": "Make the database point at the odd one out.",
+   "task": "Show the <code>machine_id</code> and sale count of machines that sold fewer than 3 tickets.",
+   "hint": "<code>GROUP BY machine_id HAVING COUNT(*) < 3</code>",
+   "a": "SELECT machine_id, COUNT(*) FROM sales GROUP BY machine_id HAVING COUNT(*) < 3;",
+   "win": "Only M4. Now let us see what the inspectors found."
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Tuesday checks with names",
+   "say": "Each ticket check has an inspector id. Names are in staff.",
+   "q": "SELECT checks.time, checks.ticket_no, staff.name\nFROM checks\nJOIN staff ON staff.id = checks.inspector_id\nWHERE checks.day = 'Tue';",
+   "read": "Pair each check with its inspector, keep Tuesday, and give me the time, ticket and inspector name.",
+   "explain": "<code>WHERE</code> works on joined rows too. Write <code>table.column</code> when both tables could have that column.",
+   "win": "Urs and Selin, our two inspectors. They are in the line-up now.",
+   "fx": [
+    {
+     "p": 3,
+     "tag": "Inspector"
+    },
+    {
+     "p": 4,
+     "tag": "Inspector"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Where were tickets bought?",
+   "say": "Machine ids are not places. Join the machines table.",
+   "task": "Show the <code>ticket_no</code> of every Wednesday check and the <code>location</code> of the machine that printed it.",
+   "hint": "<code>FROM checks JOIN machines ON machines.id = checks.machine_id WHERE checks.day = 'Wed'</code>",
+   "a": "SELECT checks.ticket_no, machines.location FROM checks JOIN machines ON machines.id = checks.machine_id WHERE checks.day = 'Wed';",
+   "win": "Löwenstrasse shows up three times on Wednesday. That is M4."
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Who services the machines?",
+   "say": "Someone opens these machines. The service log says who.",
+   "task": "Show the <code>name</code> of the staff member, the <code>machine_id</code> and the <code>task</code> of every service visit.",
+   "hint": "<code>FROM service JOIN staff ON staff.id = service.staff_id</code>",
+   "a": "SELECT staff.name, service.machine_id, service.task FROM service JOIN staff ON staff.id = service.staff_id;",
+   "win": "Two technicians do every visit: Reto and Lara.",
+   "fx": [
+    {
+     "p": 1,
+     "tag": "Technician, opens machines"
+    },
+    {
+     "p": 2,
+     "tag": "Technician, opens machines"
+    },
+    {
+     "e": "svc",
+     "x": "Only Reto Wyss and Lara Steiner open the machines.",
+     "l": "Service log"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Checks per inspector",
+   "say": "Join, then count. How many checks did each inspector do?",
+   "task": "Show each inspector <code>name</code> and their number of checks.",
+   "learn": "You can <code>GROUP BY</code> after a <code>JOIN</code>: the grouping runs on the joined rows.",
+   "hint": "<code>FROM checks JOIN staff ON staff.id = checks.inspector_id GROUP BY staff.name</code>",
+   "a": "SELECT staff.name, COUNT(*) FROM checks JOIN staff ON staff.id = checks.inspector_id GROUP BY staff.name;",
+   "win": "Urs 9, Selin 7. Both busy, both honest so far."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Every visit to M4",
+   "say": "Three tables: service, staff and machines. Who opened [M4](m4)?",
+   "task": "Show <code>day</code>, <code>time</code>, staff <code>name</code> and machine <code>location</code> of every service visit to machine 'M4'.",
+   "learn": "Chain JOINs: <code>FROM a JOIN b ON … JOIN c ON …</code>.",
+   "hint": "<code>FROM service JOIN staff ON staff.id = service.staff_id JOIN machines ON machines.id = service.machine_id WHERE service.machine_id = 'M4'</code>",
+   "a": "SELECT service.day, service.time, staff.name, machines.location FROM service JOIN staff ON staff.id = service.staff_id JOIN machines ON machines.id = service.machine_id WHERE service.machine_id = 'M4';",
+   "win": "Reto on Monday at 22:40, Lara on Tuesday at 10:15. Both had M4 open.",
+   "fx": [
+    {
+     "t": "Mon 22:40",
+     "x": "Reto Wyss opens M4: \"firmware update\""
+    },
+    {
+     "t": "Tue 10:15",
+     "x": "Lara Steiner opens M4: paper refill"
+    },
+    {
+     "p": 1,
+     "st": "suspect",
+     "tag": "Opened M4 Mon 22:40"
+    },
+    {
+     "p": 2,
+     "st": "suspect",
+     "tag": "Opened M4 Tue 10:15"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Checks next to sales",
+   "say": "A real ticket has a sale. A ghost ticket does not. Put every check next to its sale, if there is one.",
+   "q": "SELECT checks.ticket_no, sales.time AS sold_at\nFROM checks\nLEFT JOIN sales ON sales.ticket_no = checks.ticket_no;",
+   "read": "Give me every check with the time its ticket was sold, and keep checks that have no sale.",
+   "explain": "A normal <code>JOIN</code> drops rows without a match. <code>LEFT JOIN</code> keeps every row of the left table and fills the missing side with <code>NULL</code> (empty).",
+   "win": "See the NULLs? Those tickets were checked but never sold."
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Only the ghosts",
+   "say": "Keep only the checks without a sale.",
+   "task": "Show the <code>ticket_no</code> of every checked ticket that has no matching sale.",
+   "learn": "Test for empty with <code>IS NULL</code>. Writing <code>= NULL</code> never matches anything.",
+   "hint": "Add <code>WHERE sales.id IS NULL</code> to the example.",
+   "a": "SELECT checks.ticket_no FROM checks LEFT JOIN sales ON sales.ticket_no = checks.ticket_no WHERE sales.id IS NULL;",
+   "win": "Six ghost tickets. T-4401 to T-4406.",
+   "fx": [
+    {
+     "e": "gh",
+     "x": "6 ghost tickets (T-4401 to T-4406): checked on trains, never sold.",
+     "k": "crime",
+     "l": "Ghost tickets"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "When did the ghosts start?",
+   "say": "Order matters. When was the first ghost seen?",
+   "task": "Show <code>day</code>, <code>time</code> and <code>ticket_no</code> of every ghost check, oldest first.",
+   "hint": "Ghost query plus <code>ORDER BY checks.day, checks.time</code>. Mon, Tue, Wed sort correctly as text.",
+   "a": "SELECT checks.day, checks.time, checks.ticket_no FROM checks LEFT JOIN sales ON sales.ticket_no = checks.ticket_no WHERE sales.id IS NULL ORDER BY checks.day, checks.time;",
+   "ordered": 1,
+   "win": "First ghost: Tuesday 07:12 on the S8.",
+   "fx": [
+    {
+     "t": "Tue 07:12",
+     "x": "First ghost ticket checked on the S8",
+     "k": "crime"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Ghosts per machine",
+   "say": "Which machine printed them? Group the ghosts.",
+   "task": "Show each <code>machine_id</code> on ghost tickets and how many ghosts it printed.",
+   "hint": "Ghost query, then <code>GROUP BY checks.machine_id</code>.",
+   "a": "SELECT checks.machine_id, COUNT(*) FROM checks LEFT JOIN sales ON sales.ticket_no = checks.ticket_no WHERE sales.id IS NULL GROUP BY checks.machine_id;",
+   "win": "All six came from M4. The quiet machine is not quiet, it is lying.",
+   "fx": [
+    {
+     "e": "m4",
+     "x": "M4 (Löwenstrasse) logged no sales since Monday, yet printed all 6 ghost tickets.",
+     "k": "crime",
+     "l": "Rogue machine"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Who never touched a machine?",
+   "say": "LEFT JOIN works for people too. Clear everyone who never opened a machine.",
+   "task": "Show the <code>name</code> of every staff member with no service visit at all.",
+   "hint": "<code>FROM staff LEFT JOIN service ON service.staff_id = staff.id WHERE service.id IS NULL</code>",
+   "a": "SELECT staff.name FROM staff LEFT JOIN service ON service.staff_id = staff.id WHERE service.id IS NULL;",
+   "win": "Urs, Selin, Beat and Noemi never opened a machine. Cleared.",
+   "fx": [
+    {
+     "p": 3,
+     "st": "cleared",
+     "tag": "No machine visits"
+    },
+    {
+     "p": 4,
+     "st": "cleared",
+     "tag": "No machine visits"
+    },
+    {
+     "p": 5,
+     "st": "cleared",
+     "tag": "No machine visits"
+    },
+    {
+     "p": 6,
+     "st": "cleared",
+     "tag": "No machine visits"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "Odd visits",
+   "say": "Honest technicians work scheduled day shifts.",
+   "q": "SELECT * FROM service\nWHERE scheduled = 0 OR time >= '22:00';",
+   "read": "Give me every service visit that was unscheduled or late at night.",
+   "explain": "<code>OR</code> keeps a row when either condition is true. <code>scheduled</code> is 1 for yes and 0 for no.",
+   "win": "One visit is both: M4, Monday 22:40, \"firmware update\".",
+   "fx": [
+    {
+     "p": 1,
+     "tag": "Unscheduled night visit to M4"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "All M4 visits in order",
+   "say": "Line up every visit to M4.",
+   "task": "Show <code>day</code>, <code>time</code> and <code>task</code> of every service visit to 'M4', oldest first.",
+   "hint": "<code>WHERE machine_id = 'M4' ORDER BY day, time</code>",
+   "a": "SELECT day, time, task FROM service WHERE machine_id = 'M4' ORDER BY day, time;",
+   "ordered": 1,
+   "win": "Monday night, then Tuesday morning. The first ghost came in between."
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Before the first ghost",
+   "say": "Who opened M4 <b>before</b> Tuesday 07:12? Watch the brackets.",
+   "task": "Show the staff <code>name</code> of every visit to 'M4' that happened before Tuesday 07:12 (any time Monday, or Tuesday before 07:12).",
+   "learn": "Brackets group conditions: <code>WHERE a AND (b OR (c AND d))</code>. Without them, <code>AND</code> binds first and you get a different question.",
+   "hint": "<code>WHERE service.machine_id = 'M4' AND (service.day = 'Mon' OR (service.day = 'Tue' AND service.time < '07:12'))</code>, joined with staff.",
+   "a": "SELECT staff.name FROM service JOIN staff ON staff.id = service.staff_id WHERE service.machine_id = 'M4' AND (service.day = 'Mon' OR (service.day = 'Tue' AND service.time < '07:12'));",
+   "win": "Only one name. Time to make the arrest.",
+   "fx": [
+    {
+     "p": 1,
+     "st": "prime",
+     "tag": "Only visit before the first ghost"
+    },
+    {
+     "p": 2,
+     "st": "cleared",
+     "tag": "Visited M4 after the first ghost"
+    }
+   ]
+  }
+ ]
+}

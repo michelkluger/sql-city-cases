@@ -1,0 +1,654 @@
+{
+ "id": "bike",
+ "n": 1,
+ "title": "The Sihlquai bike",
+ "blurb": "Lena Frei's red e-bike vanished from the Zürich HB bike parking. Learn SELECT, WHERE, ORDER BY, GROUP BY, JOIN and subqueries.",
+ "seed": "\nCREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT, age INTEGER, job TEXT, lives_in TEXT);\nINSERT INTO people VALUES\n(1,'Lena Frei',34,'architect','Wiedikon'),(2,'Hans Meier',61,'retired teacher','Oerlikon'),\n(3,'Tobias Graf',29,'courier','Altstetten'),(4,'Nina Brunner',41,'nurse','Winterthur'),\n(5,'Marco Keller',23,'student','Enge'),(6,'Sara Rossi',37,'barista','Langstrasse'),\n(7,'Ana Costa',52,'lawyer','Seefeld'),(8,'Jonas Weber',45,'engineer','Baden'),\n(9,'Mia Schmid',19,'apprentice','Wipkingen'),(10,'David Huber',33,'photographer','Altstetten'),\n(11,'Elif Yilmaz',27,'doctor','Oerlikon'),(12,'Peter Baumann',58,'train driver','Dietikon');\nCREATE TABLE bikes(id INTEGER PRIMARY KEY, owner_id INTEGER, brand TEXT, color TEXT, type TEXT);\nINSERT INTO bikes VALUES\n(11,5,'Cube','black','city'),(12,7,'Brompton','green','folding'),(13,8,'Trek','blue','road'),\n(14,9,'Giant','red','city'),(15,10,'Specialized','grey','gravel'),(16,11,'Cube','white','city'),\n(17,1,'Stromer','red','e-bike'),(18,4,'Riese & Müller','black','e-bike'),(19,12,'Trek','red','road'),\n(20,2,'Gazelle','blue','city');\nCREATE TABLE access_cards(card_id TEXT PRIMARY KEY, person_id INTEGER);\nINSERT INTO access_cards VALUES\n('C-201',5),('C-202',7),('C-203',8),('C-204',9),('C-205',10),('C-206',11),('C-207',2),('C-208',1),('C-209',4),('C-210',12);\nCREATE TABLE bike_log(id INTEGER PRIMARY KEY, time TEXT, rack TEXT, bike_id INTEGER, action TEXT, card_id TEXT);\nINSERT INTO bike_log VALUES\n(1,'07:31','A',13,'lock','C-203'),(2,'07:40','B',14,'lock','C-204'),(3,'07:45','A',16,'lock','C-206'),\n(4,'07:48','B',18,'lock','C-209'),(5,'07:52','B',17,'lock','C-208'),(6,'07:55','A',11,'lock','C-201'),\n(7,'07:58','A',20,'lock','C-207'),(8,'08:05','B',12,'lock','C-202'),(9,'08:09','A',15,'lock','C-205'),\n(10,'08:11','A',13,'unlock','C-203'),(11,'08:14','B',17,'unlock','C-207'),(12,'08:21','B',14,'unlock','C-204'),\n(13,'08:26','A',19,'lock','C-210'),(14,'08:33','B',12,'unlock','C-202'),(15,'08:38','B',18,'unlock','C-209');\nCREATE TABLE tickets(id INTEGER PRIMARY KEY, person_id INTEGER, time TEXT, destination TEXT, kind TEXT);\nINSERT INTO tickets VALUES\n(1,10,'07:30','Basel','day pass'),(2,11,'07:47','Winterthur','single'),(3,2,'07:59','Bern','single'),\n(4,5,'08:04','Zug','single'),(5,3,'08:17','Winterthur','bike pass'),(6,8,'08:20','Baden','bike pass'),\n(7,9,'08:25','Baden','bike pass'),(8,7,'08:35','Bern','day pass'),(9,4,'08:39','Winterthur','bike pass');\nCREATE TABLE purchases(id INTEGER PRIMARY KEY, person_id INTEGER, time TEXT, shop TEXT, item TEXT, price_chf REAL);\nINSERT INTO purchases VALUES\n(1,11,'07:41','Café Halle','tea',4.0),(2,5,'08:02','Kiosk Sihlquai','coffee',4.2),\n(3,3,'08:07','Kiosk Sihlquai','energy drink',3.5),(4,7,'08:10','Café Halle','croissant',3.8),\n(5,8,'08:12','Café Halle','coffee',4.6),(6,9,'08:16','Kiosk Sihlquai','water',2.5),\n(7,1,'08:20','Café Halle','coffee',4.6),(8,12,'08:22','Café Halle','coffee',4.6),\n(9,4,'08:30','Kiosk Sihlquai','sandwich',7.9);\n",
+ "tables": [
+  "people",
+  "bikes",
+  "access_cards",
+  "bike_log",
+  "tickets",
+  "purchases"
+ ],
+ "culprit": "3",
+ "lineup": {
+  "1": {
+   "n": "Lena Frei",
+   "d": "34 · architect",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#7a3b1e",
+    "hs": "bob",
+    "c": "#2b6cb0"
+   }
+  },
+  "2": {
+   "n": "Hans Meier",
+   "d": "61 · retired teacher",
+   "av": {
+    "s": "#f0c9a8",
+    "h": "#cfcfcf",
+    "hs": "bald",
+    "c": "#6b4f3a",
+    "g": 1
+   }
+  },
+  "3": {
+   "n": "Tobias Graf",
+   "d": "29 · courier",
+   "av": {
+    "s": "#e2b48f",
+    "h": "#2b2b2b",
+    "hs": "cap",
+    "c": "#f2c200",
+    "cap": "#222"
+   }
+  },
+  "4": {
+   "n": "Nina Brunner",
+   "d": "41 · nurse",
+   "av": {
+    "s": "#c98e66",
+    "h": "#3a2417",
+    "hs": "long",
+    "c": "#5fb3a1"
+   }
+  },
+  "5": {
+   "n": "Marco Keller",
+   "d": "23 · student",
+   "av": {
+    "s": "#f3d0b0",
+    "h": "#d9a441",
+    "hs": "short",
+    "c": "#3d7a3a"
+   }
+  },
+  "6": {
+   "n": "Sara Rossi",
+   "d": "37 · barista",
+   "av": {
+    "s": "#e8b894",
+    "h": "#1f1a17",
+    "hs": "bun",
+    "c": "#555"
+   }
+  },
+  "7": {
+   "n": "Ana Costa",
+   "d": "52 · lawyer",
+   "av": {
+    "s": "#a8714f",
+    "h": "#2a1b12",
+    "hs": "bob",
+    "c": "#1d3557",
+    "g": 1
+   }
+  },
+  "8": {
+   "n": "Jonas Weber",
+   "d": "45 · engineer",
+   "av": {
+    "s": "#f2c6a0",
+    "h": "#8a6a4a",
+    "hs": "short",
+    "c": "#e07a1f",
+    "b": 1
+   }
+  },
+  "9": {
+   "n": "Mia Schmid",
+   "d": "19 · apprentice",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#b5651d",
+    "hs": "long",
+    "c": "#d62f5b"
+   }
+  },
+  "10": {
+   "n": "David Huber",
+   "d": "33 · photographer",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#111",
+    "hs": "curly",
+    "c": "#444",
+    "b": 1
+   }
+  },
+  "11": {
+   "n": "Elif Yilmaz",
+   "d": "27 · doctor",
+   "av": {
+    "s": "#d8a27a",
+    "h": "#2a1a12",
+    "hs": "long",
+    "c": "#dfe6ee"
+   }
+  },
+  "12": {
+   "n": "Peter Baumann",
+   "d": "58 · train driver",
+   "av": {
+    "s": "#efc19c",
+    "h": "#9a9a9a",
+    "hs": "cap",
+    "c": "#0f3d7a",
+    "cap": "#0f3d7a"
+   }
+  }
+ },
+ "wrong": {
+  "1": "Lena is the victim, rookie.",
+  "2": "Hans was on the 08:02 to Bern. His card was copied.",
+  "4": "Nina unlocked her own bike at 08:38.",
+  "5": "Marco never bought a bike pass. How would he get the bike to Winterthur?",
+  "7": "Ana is our witness.",
+  "8": "Jonas unlocked his own bike at 08:11.",
+  "9": "Mia unlocked her own bike at 08:21.",
+  "_": "Nothing ties them to rack B at 08:14."
+ },
+ "ending": "Tobias Graf skimmed Hans Meier's card in the kiosk queue, used the copy to open bike #17 at 08:14 and took the train to Winterthur with a bike pass. Police found the bike at his courier depot that afternoon.",
+ "chapters": [
+  {
+   "n": "Look around",
+   "skill": {
+    "t": "SELECT … FROM",
+    "c": "SELECT name, job FROM people;\nSELECT DISTINCT brand FROM bikes;",
+    "r": "Pick columns from a table. DISTINCT drops duplicates."
+   }
+  },
+  {
+   "n": "Narrow it down",
+   "skill": {
+    "t": "WHERE … AND",
+    "c": "SELECT * FROM bikes\nWHERE color = 'red' AND type = 'e-bike';",
+    "r": "Keep only matching rows. Text in 'quotes'."
+   }
+  },
+  {
+   "n": "Timeline",
+   "skill": {
+    "t": "ORDER BY · BETWEEN · LIMIT",
+    "c": "SELECT * FROM bike_log\nWHERE time < '08:14'\nORDER BY time DESC LIMIT 3;",
+    "r": "Sort, take a range, keep the first n rows."
+   }
+  },
+  {
+   "n": "Count things",
+   "skill": {
+    "t": "GROUP BY · COUNT · SUM · HAVING",
+    "c": "SELECT card_id, COUNT(DISTINCT bike_id)\nFROM bike_log GROUP BY card_id\nHAVING COUNT(DISTINCT bike_id) > 1;",
+    "r": "One row per group. HAVING filters groups."
+   }
+  },
+  {
+   "n": "Connect tables",
+   "skill": {
+    "t": "JOIN … ON",
+    "c": "SELECT people.name, bikes.brand\nFROM bikes\nJOIN people ON people.id = bikes.owner_id;",
+    "r": "Glue tables where the ids match. Chain JOINs for 3 tables."
+   }
+  },
+  {
+   "n": "Close in",
+   "skill": {
+    "t": "IN · NOT IN",
+    "c": "SELECT name FROM people\nWHERE id IN (SELECT person_id FROM tickets)\n  AND id NOT IN (SELECT person_id FROM access_cards);",
+    "r": "A query inside a query makes a list to check against."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Who is in the station records?",
+   "say": "Morning, rookie. 08:45 at Zürich HB: Lena Frei's red e-bike vanished from the Sihlquai bike parking. The station gave us read access to its database. Let's see who was around.",
+   "q": "SELECT * FROM people;",
+   "read": "Give me every column (*) from the people table.",
+   "explain": "<code>SELECT</code> says which columns. <code>FROM</code> says which table.",
+   "win": "Twelve people. They are all in the line-up at the bottom of your screen now.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "p": 1,
+     "st": "victim",
+     "tag": "Reported the theft at 08:45"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Names and jobs only",
+   "say": "Too much detail for my notebook. Just names and jobs.",
+   "task": "Show only the <code>name</code> and <code>job</code> of every person.",
+   "hint": "Replace <code>*</code> with the two columns, separated by a comma.",
+   "a": "SELECT name, job FROM people;",
+   "win": "A courier, a train driver, a barista… Jobs matter later."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Which brands are parked?",
+   "say": "Thieves go for certain brands. Which brands are at these racks?",
+   "task": "Show each bike <code>brand</code> from <code>bikes</code>, every brand only once.",
+   "learn": "<code>DISTINCT</code> drops duplicate rows: <code>SELECT DISTINCT color FROM bikes;</code> gives each color once.",
+   "hint": "<code>SELECT DISTINCT …</code>",
+   "a": "SELECT DISTINCT brand FROM bikes;",
+   "win": "Eight brands. An e-bike like a Stromer costs thousands of francs."
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Only the red bikes",
+   "say": "Lena says her bike is red. Ask only for the rows you need.",
+   "q": "SELECT * FROM bikes WHERE color = 'red';",
+   "read": "Give me every column from bikes, but only the rows where color is red.",
+   "explain": "<code>WHERE</code> keeps the rows that match. Text goes in 'single quotes', numbers don't: <code>WHERE age > 40</code>.",
+   "win": "Three red bikes. One of them is hers."
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "All the e-bikes",
+   "say": "And it was electric. Show me the e-bikes.",
+   "task": "Show every column of the bikes whose <code>type</code> is 'e-bike'.",
+   "hint": "Same shape as the example. Swap the column and the value: <code>WHERE type = '…'</code>.",
+   "a": "SELECT * FROM bikes WHERE type = 'e-bike';",
+   "win": "Two e-bikes. Now combine both facts."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Find Lena's bike",
+   "say": "Red and electric. Both at once.",
+   "task": "Show every column of the bikes that are red <b>and</b> of type 'e-bike'.",
+   "learn": "<code>AND</code> joins two conditions; both must be true: <code>WHERE age > 30 AND job = 'nurse'</code>",
+   "hint": "<code>WHERE color = 'red' AND type = '…'</code>",
+   "a": "SELECT * FROM bikes WHERE color = 'red' AND type = 'e-bike';",
+   "win": "Bike #17, a red Stromer. Lena says her own access card is C-208.",
+   "fx": [
+    {
+     "e": "b17",
+     "x": "Bike #17: red Stromer e-bike, Lena's. Her card: C-208.",
+     "k": "crime",
+     "l": "Stolen bike"
+    },
+    {
+     "p": 1,
+     "tag": "Owns bike #17, card C-208"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "What happened to bike #17?",
+   "say": "The racks log every lock and unlock, with the card used. Follow [bike #17](b17).",
+   "q": "SELECT * FROM bike_log WHERE bike_id = 17 ORDER BY time;",
+   "read": "Give me every column from bike_log for bike 17, sorted by time.",
+   "explain": "<code>ORDER BY</code> sorts. Add <code>DESC</code> for newest first. Times like '08:14' are text and sort correctly.",
+   "win": "08:14: unlocked with card C-207. That is not Lena's card!",
+   "fx": [
+    {
+     "t": "07:52",
+     "x": "Lena locks #17 at rack B (card C-208)"
+    },
+    {
+     "t": "08:14",
+     "x": "#17 unlocked at rack B with card C-207",
+     "k": "crime"
+    },
+    {
+     "e": "c207",
+     "x": "Card C-207 opened bike #17. Owner unknown.",
+     "k": "crime",
+     "l": "Strange card"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Rack B around the theft",
+   "say": "Who else used rack B between 08:00 and 08:30?",
+   "task": "Show every column of the events at <code>rack</code> 'B' between 08:00 and 08:30, oldest first.",
+   "learn": "<code>BETWEEN</code> includes both ends: <code>WHERE age BETWEEN 20 AND 30</code>.",
+   "hint": "<code>WHERE rack = 'B' AND time BETWEEN '08:00' AND '08:30' ORDER BY time</code>",
+   "a": "SELECT * FROM bike_log WHERE rack = 'B' AND time BETWEEN '08:00' AND '08:30' ORDER BY time;",
+   "ordered": 1,
+   "win": "Card C-202 locked a bike at rack B at 08:05. Right next to #17.",
+   "fx": [
+    {
+     "t": "08:05",
+     "x": "Card C-202 locks a bike at rack B"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Last ones before the theft",
+   "say": "The last people at the racks before 08:14 may have seen something.",
+   "task": "Show every column of the 3 latest events <b>before</b> 08:14, newest first.",
+   "learn": "<code>LIMIT n</code> keeps only the first n rows: <code>SELECT * FROM people ORDER BY age DESC LIMIT 1;</code> finds the oldest person.",
+   "hint": "<code>WHERE time < '08:14' ORDER BY time DESC LIMIT 3</code>",
+   "a": "SELECT * FROM bike_log WHERE time < '08:14' ORDER BY time DESC LIMIT 3;",
+   "ordered": 1,
+   "win": "C-203 and C-205 were at rack A. C-202 was at rack B: a possible witness.",
+   "fx": [
+    {
+     "e": "wit",
+     "x": "Card C-202 was at rack B at 08:05. Owner unknown.",
+     "k": "wit",
+     "l": "Possible witness"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "How busy was each rack?",
+   "say": "Counting shows patterns a list hides.",
+   "q": "SELECT rack, COUNT(*) AS events FROM bike_log GROUP BY rack;",
+   "read": "For each rack, give me the rack and how many events it had.",
+   "explain": "<code>GROUP BY</code> makes one row per value. <code>COUNT(*)</code> counts the rows in each group. <code>AS</code> names the column.",
+   "win": "Seven at A, eight at B. Now count something useful."
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Tickets by kind",
+   "say": "Same idea, other table: how many tickets of each kind were sold?",
+   "task": "Show each <code>kind</code> from <code>tickets</code> and how many tickets it has.",
+   "hint": "<code>SELECT kind, COUNT(*) FROM tickets GROUP BY …</code>",
+   "a": "SELECT kind, COUNT(*) FROM tickets GROUP BY kind;",
+   "win": "Four bike passes this morning. You need one to take a bike on a train.",
+   "fx": [
+    {
+     "e": "pass",
+     "x": "4 bike passes sold this morning. A thief needs one to take the bike on a train.",
+     "l": "Tickets"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Money per shop",
+   "say": "The shops near the racks. How much did each one take this morning?",
+   "task": "Show each <code>shop</code> from <code>purchases</code> and the total of its <code>price_chf</code>.",
+   "learn": "<code>SUM(column)</code> adds up a column, the way <code>COUNT(*)</code> counts rows.",
+   "hint": "<code>SELECT shop, SUM(price_chf) FROM purchases GROUP BY shop;</code>",
+   "a": "SELECT shop, SUM(price_chf) FROM purchases GROUP BY shop;",
+   "win": "Kiosk Sihlquai sits right next to rack B. Keep it in mind."
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Popular destinations",
+   "say": "Where were people heading? Only the busy routes.",
+   "task": "Show each <code>destination</code> with its number of tickets, but only destinations with more than 1 ticket.",
+   "learn": "<code>HAVING</code> filters groups the way <code>WHERE</code> filters rows: <code>GROUP BY rack HAVING COUNT(*) > 7</code>",
+   "hint": "<code>GROUP BY destination HAVING COUNT(*) > 1</code>",
+   "a": "SELECT destination, COUNT(*) FROM tickets GROUP BY destination HAVING COUNT(*) > 1;",
+   "win": "Winterthur leads with three tickets. Remember it."
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "A card that touched two bikes",
+   "say": "A normal card only touches its owner's bike. Find a card that broke that rule.",
+   "task": "Show each <code>card_id</code> that handled more than one different bike, with the number of different bikes.",
+   "learn": "<code>COUNT(DISTINCT bike_id)</code> counts different values only.",
+   "hint": "<code>GROUP BY card_id HAVING COUNT(DISTINCT bike_id) > 1</code>",
+   "a": "SELECT card_id, COUNT(DISTINCT bike_id) FROM bike_log GROUP BY card_id HAVING COUNT(DISTINCT bike_id) > 1;",
+   "win": "C-207 again. It locked bike #20 at 07:58, then opened Lena's #17 at 08:14.",
+   "fx": [
+    {
+     "t": "07:58",
+     "x": "Card C-207 locks bike #20 at rack A"
+    },
+    {
+     "e": "c207",
+     "x": "Card C-207 used on two bikes: #20 at 07:58, #17 at 08:14. Owner unknown.",
+     "k": "crime",
+     "l": "Strange card"
+    }
+   ]
+  },
+  {
+   "ch": 4,
+   "kind": "example",
+   "title": "Cards and their owners",
+   "say": "Cards live in one table, names in another. Glue them together.",
+   "q": "SELECT people.name, access_cards.card_id\nFROM access_cards\nJOIN people ON people.id = access_cards.person_id;",
+   "read": "Pair each card with the person whose id matches, then give me the name and the card.",
+   "explain": "<code>JOIN</code> puts two tables side by side. <code>ON</code> says which columns must match. <code>people.name</code> means \"name, from people\".",
+   "win": "C-202 is Ana Costa, our witness. I just called her. Her statement is in your notes.",
+   "fx": [
+    {
+     "p": 7,
+     "st": "witness",
+     "tag": "At rack B 08:05 (card C-202)"
+    },
+    {
+     "e": "wit",
+     "x": "Ana Costa: \"A young guy in a yellow courier jacket kept staring at a red e-bike.\"",
+     "k": "wit",
+     "l": "Witness statement"
+    }
+   ]
+  },
+  {
+   "ch": 4,
+   "kind": "try",
+   "title": "Whose card is C-207?",
+   "say": "Now the big one. Whose card is [C-207](c207)?",
+   "task": "Show the <code>name</code> of the person who owns card 'C-207'.",
+   "hint": "Keep the example's JOIN and add <code>WHERE access_cards.card_id = 'C-207'</code>.",
+   "a": "SELECT people.name FROM access_cards JOIN people ON people.id = access_cards.person_id WHERE access_cards.card_id = 'C-207';",
+   "win": "Hans Meier, 61, retired teacher. A bike thief? Check his alibi.",
+   "fx": [
+    {
+     "p": 2,
+     "st": "suspect",
+     "tag": "Owns card C-207"
+    },
+    {
+     "e": "c207",
+     "x": "Card C-207 belongs to Hans Meier. Used on #20 at 07:58 and #17 at 08:14.",
+     "k": "crime",
+     "l": "Strange card"
+    }
+   ]
+  },
+  {
+   "ch": 4,
+   "kind": "try",
+   "title": "Who owns which bike?",
+   "say": "Same JOIN pattern, different tables. Who rides what?",
+   "task": "Show the <code>name</code> of each owner and the <code>brand</code> of their bike.",
+   "hint": "<code>FROM bikes JOIN people ON people.id = bikes.owner_id</code>",
+   "a": "SELECT people.name, bikes.brand FROM bikes JOIN people ON people.id = bikes.owner_id;",
+   "win": "Bike #20, the Gazelle, is Hans's. So C-207 locking #20 at 07:58 was Hans himself.",
+   "fx": [
+    {
+     "p": 2,
+     "tag": "Rides bike #20, a Gazelle"
+    }
+   ]
+  },
+  {
+   "ch": 4,
+   "kind": "harder",
+   "title": "Check Hans's alibi",
+   "say": "Where was [Hans](p2) at 08:14? Look at his tickets.",
+   "task": "Show the <code>time</code>, <code>destination</code> and <code>kind</code> of every ticket bought by 'Hans Meier'.",
+   "hint": "<code>FROM tickets JOIN people ON people.id = tickets.person_id WHERE people.name = 'Hans Meier'</code>",
+   "a": "SELECT tickets.time, tickets.destination, tickets.kind FROM tickets JOIN people ON people.id = tickets.person_id WHERE people.name = 'Hans Meier';",
+   "win": "Ticket to Bern at 07:59, train left 08:02. At 08:14 Hans was on the train. Someone copied his card!",
+   "fx": [
+    {
+     "t": "07:59",
+     "x": "Hans buys a ticket to Bern (train leaves 08:02)"
+    },
+    {
+     "p": 2,
+     "st": "cleared",
+     "tag": "On the 08:02 to Bern"
+    },
+    {
+     "e": "c207",
+     "x": "Card C-207 is a copy of Hans Meier's card. Hans was on a train at 08:14.",
+     "k": "crime",
+     "l": "Copied card"
+    }
+   ]
+  },
+  {
+   "ch": 4,
+   "kind": "harder",
+   "title": "Everyone at rack B",
+   "say": "Three tables at once: the log has cards, cards have owners. Who used rack B?",
+   "task": "Show the <code>name</code> of every person whose card was used at rack 'B', each name once.",
+   "learn": "Chain JOINs: <code>FROM a JOIN b ON … JOIN c ON …</code>. Each JOIN adds one more table.",
+   "hint": "<code>FROM bike_log JOIN access_cards ON access_cards.card_id = bike_log.card_id JOIN people ON people.id = access_cards.person_id WHERE bike_log.rack = 'B'</code>",
+   "a": "SELECT DISTINCT people.name FROM bike_log JOIN access_cards ON access_cards.card_id = bike_log.card_id JOIN people ON people.id = access_cards.person_id WHERE bike_log.rack = 'B';",
+   "win": "Hans shows up at rack B, while he was on a train. The copy was used there."
+  },
+  {
+   "ch": 5,
+   "kind": "example",
+   "title": "A query inside a query",
+   "say": "Last stretch. You know everything you need, plus one trick.",
+   "q": "SELECT name FROM people\nWHERE id IN (SELECT owner_id FROM bikes WHERE color = 'red');",
+   "read": "Give me the names of people whose id is in the list of red-bike owners.",
+   "explain": "The query in brackets runs first and makes a list. <code>IN</code> keeps the rows whose value is in that list.",
+   "win": "Lena, Mia and Peter own red bikes. Same trick next, with tickets."
+  },
+  {
+   "ch": 5,
+   "kind": "try",
+   "title": "Who bought a bike pass?",
+   "say": "The thief needed a [bike pass](pass) to get the bike on a train after 08:14.",
+   "task": "Show the <code>name</code> of everyone who bought a ticket of kind 'bike pass' between 08:14 and 08:40.",
+   "hint": "<code>WHERE id IN (SELECT person_id FROM tickets WHERE kind = 'bike pass' AND time BETWEEN '08:14' AND '08:40')</code>",
+   "a": "SELECT name FROM people WHERE id IN (SELECT person_id FROM tickets WHERE kind = 'bike pass' AND time BETWEEN '08:14' AND '08:40');",
+   "win": "Four suspects: Tobias, Jonas, Mia, Nina.",
+   "fx": [
+    {
+     "p": 3,
+     "st": "suspect",
+     "tag": "Bike pass to Winterthur 08:17"
+    },
+    {
+     "p": 8,
+     "st": "suspect",
+     "tag": "Bike pass to Baden 08:20"
+    },
+    {
+     "p": 9,
+     "st": "suspect",
+     "tag": "Bike pass to Baden 08:25"
+    },
+    {
+     "p": 4,
+     "st": "suspect",
+     "tag": "Bike pass to Winterthur 08:39"
+    },
+    {
+     "t": "08:17",
+     "x": "Tobias Graf buys a bike pass to Winterthur"
+    }
+   ]
+  },
+  {
+   "ch": 5,
+   "kind": "try",
+   "title": "Who waited at the kiosk?",
+   "say": "Kiosk Sihlquai is right next to rack B. A thief waits for the right moment.",
+   "task": "Show the <code>name</code> of everyone with a purchase at 'Kiosk Sihlquai' between 08:00 and 08:14.",
+   "hint": "Same shape as the last query, with <code>purchases</code> and <code>shop</code>.",
+   "a": "SELECT name FROM people WHERE id IN (SELECT person_id FROM purchases WHERE shop = 'Kiosk Sihlquai' AND time BETWEEN '08:00' AND '08:14');",
+   "win": "Marco at 08:02, Tobias at 08:07. Tobias shows up twice now.",
+   "fx": [
+    {
+     "p": 5,
+     "st": "suspect",
+     "tag": "Kiosk Sihlquai 08:02"
+    },
+    {
+     "p": 3,
+     "tag": "Kiosk Sihlquai 08:07"
+    },
+    {
+     "t": "08:07",
+     "x": "Tobias Graf buys an energy drink at Kiosk Sihlquai"
+    }
+   ]
+  },
+  {
+   "ch": 5,
+   "kind": "harder",
+   "title": "Who has no card of their own?",
+   "say": "Jonas, Mia and Nina unlocked their own bikes. An honest rider has an access card. Who bought a bike pass without one?",
+   "task": "Show the <code>name</code> of the bike-pass buyers (08:14 to 08:40) who are <b>not</b> in <code>access_cards</code>.",
+   "learn": "<code>NOT IN</code> keeps rows whose value is missing from the list: <code>WHERE id NOT IN (SELECT owner_id FROM bikes)</code> finds people without a bike.",
+   "hint": "Take your bike-pass query and add <code>AND id NOT IN (SELECT person_id FROM access_cards)</code>.",
+   "a": "SELECT name FROM people WHERE id IN (SELECT person_id FROM tickets WHERE kind = 'bike pass' AND time BETWEEN '08:14' AND '08:40') AND id NOT IN (SELECT person_id FROM access_cards);",
+   "win": "Only Tobias. No card, no bike, yet a bike pass.",
+   "fx": [
+    {
+     "p": 8,
+     "st": "cleared",
+     "tag": "Unlocked own bike 08:11"
+    },
+    {
+     "p": 9,
+     "st": "cleared",
+     "tag": "Unlocked own bike 08:21"
+    },
+    {
+     "p": 4,
+     "st": "cleared",
+     "tag": "Unlocked own bike 08:38"
+    },
+    {
+     "p": 3,
+     "tag": "No access card, no bike"
+    }
+   ]
+  },
+  {
+   "ch": 5,
+   "kind": "harder",
+   "title": "Both lists at once",
+   "say": "Last query. Who is on the bike-pass list <b>and</b> the kiosk list?",
+   "task": "Show the <code>name</code> of the person who bought a bike pass (08:14 to 08:40) and shopped at Kiosk Sihlquai (08:00 to 08:14). One query.",
+   "learn": "Two lists, two conditions: <code>WHERE id IN (…) AND id IN (…)</code>.",
+   "hint": "<code>WHERE id IN (SELECT person_id FROM tickets WHERE …) AND id IN (SELECT person_id FROM purchases WHERE …)</code>",
+   "a": "SELECT name FROM people WHERE id IN (SELECT person_id FROM tickets WHERE kind = 'bike pass' AND time BETWEEN '08:14' AND '08:40') AND id IN (SELECT person_id FROM purchases WHERE shop = 'Kiosk Sihlquai' AND time BETWEEN '08:00' AND '08:14');",
+   "win": "One name. Time to make the arrest.",
+   "fx": [
+    {
+     "p": 3,
+     "st": "prime",
+     "tag": "On both lists"
+    },
+    {
+     "p": 5,
+     "st": "cleared",
+     "tag": "No bike pass"
+    }
+   ]
+  }
+ ]
+}

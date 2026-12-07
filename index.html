@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL City Cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE playful detective game in calm Swiss-poster style
+   IDEA a Zürich police case desk: case files, a task card, a query console, notes, and a suspect line-up along the bottom
+   PICTURE the line-up of faces with status rings, always visible; results drawn like a departure board
+   COLOUR white ground, signal red #e2001a band, black ink, blue for victims and witnesses, green for cleared
+   TYPE Inter Tight 800 titles, Inter text, JetBrains Mono for SQL
+   LAYOUT wide: one screen, no page scroll: header, three columns, line-up strip; narrower: two columns; phone: one column with sticky line-up */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5f6368,#a3a7ad);--red:light-dark(#e2001a,#ff4053);--blue:light-dark(#0057b8,#6aa8ff);--green:light-dark(#0a7a42,#47d58f);--soft:light-dark(#f3f3f3,#1d1e22);--line:light-dark(#e0e0e0,#2e3036);--gold:light-dark(#b07800,#ffc23d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+code,textarea,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+p{margin:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button.go:hover:not(:disabled){filter:brightness(.92);border-color:var(--red)}
+.top{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:8px 16px;background:#e2001a;color:#fff}
+.brand{display:flex;gap:12px;align-items:center}
+.brand button{min-height:36px;padding:0 10px;font-size:14px;background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.brand button:hover{border-color:#fff}
+.brand h1{font-size:22px;font-weight:800}
+.brand small{display:block;font:600 12px Inter,sans-serif;opacity:.85;letter-spacing:0}
+.stops{list-style:none;margin:0 auto;padding:0;display:grid;position:relative;width:100%;max-width:760px}
+.stops::before,.stops::after{content:"";position:absolute;top:12px;height:4px;border-radius:2px;left:calc(var(--h))}
+.stops::before{right:calc(var(--h));background:rgba(255,255,255,.35)}
+.stops::after{width:var(--done);background:#fff}
+.stops li{display:grid;justify-items:center;gap:2px;position:relative;z-index:1}
+.stops button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:#e2001a;color:#fff;font:800 13px "Inter Tight",sans-serif}
+.stops li.ok button{background:#fff;color:#e2001a;border-color:#fff}
+.stops li.now button{background:#fff;color:#e2001a;border-color:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35)}
+.stops span{font-size:12px;opacity:.85;white-space:nowrap}
+.stops li:not(.now) span{display:none}
+@media(min-width:1400px){.stops li:not(.now) span{display:block}}
+.stats{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap}
+.rank{display:flex;gap:8px;align-items:center}
+.rank svg{width:30px;height:30px;flex:none}
+.rank b{display:block;font-size:15px;line-height:1.1}
+.rank small{font-size:12px;opacity:.9}
+.xp{width:130px;height:6px;background:rgba(255,255,255,.3);border-radius:3px;margin-top:3px;overflow:hidden}
+.xp i{display:block;height:100%;background:#fff;transition:width .5s}
+.pill{font-weight:700;font-size:15px;white-space:nowrap}
+.pill span{opacity:.8;font-weight:600;font-size:12px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr) minmax(0,320px);gap:16px;padding:14px 16px;align-items:start}
+.col{display:grid;gap:12px;align-content:start}
+@media(min-width:1100px) and (min-height:660px){body{height:100vh;overflow:hidden}main.game{align-items:stretch}main.game>.col{overflow:auto;min-height:0;padding-right:4px}}
+@media(max-width:1099px){.top{grid-template-columns:minmax(0,1fr) auto}.stops{grid-column:1/-1;grid-row:2}main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.notes{grid-column:1/-1}}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}.xp{width:90px}}
+.ch{display:flex;gap:12px;align-items:center}
+.ch .num{font-size:54px;font-weight:800;color:var(--red);line-height:.8}
+.ch b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.ch h2{font-size:22px}
+.dots{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.dots i{font-style:normal;font-size:12px;font-weight:700;min-width:28px;height:20px;padding:0 6px;border-radius:10px;background:var(--soft);color:var(--mute);display:grid;place-items:center}
+.dots i.ok{background:var(--ink);color:var(--bg)}
+.dots i.now{outline:2px solid var(--red)}
+.vo{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.vo svg{width:40px;height:40px;border-radius:50%}
+.bub{background:var(--soft);border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:15px}
+.bub b{display:block;font-size:12px;color:var(--mute)}
+.bub.good{background:color-mix(in srgb,var(--green) 15%,var(--bg))}
+.bub.bad{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.box{border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.box>header{background:var(--ink);color:var(--bg);padding:7px 14px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.box.task{border-color:var(--red)}
+.box.task>header{background:var(--red);color:#fff}
+.box>div{padding:12px 14px;display:grid;gap:10px}
+.box h3{font-size:20px}
+.box pre{margin:0;background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tasktext{font-size:18px;font-weight:600;line-height:1.4}
+.idea{border:1.5px dashed var(--ink);border-radius:10px;padding:9px 12px;font-size:15px}
+.idea b{display:block;font-size:12px;color:var(--red)}
+.read{border-left:4px solid var(--red);padding:1px 0 1px 10px;font-size:15px}
+.read b{display:block;font-size:12px;color:var(--mute)}
+.col code,dialog code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
+.worth{font-size:14px;color:var(--mute)}
+.worth em{font-style:normal;color:var(--gold);font-size:16px;letter-spacing:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.hint{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:15px}
+.fact{min-height:0;padding:0 5px;border-radius:5px;border:0;background:color-mix(in srgb,var(--red) 15%,var(--bg));color:var(--ink);font:inherit;font-weight:600;text-decoration:underline dotted;cursor:pointer}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;color:var(--mute)}
+.edw{position:relative}
+.edw pre,.edw textarea{margin:0;padding:11px 13px;font:16px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word;border:1.5px solid var(--line);border-radius:10px;tab-size:2}
+.edw pre{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-color:transparent;color:var(--ink)}
+.edw textarea{position:relative;width:100%;min-height:128px;resize:vertical;background:transparent;color:transparent;caret-color:var(--ink);display:block}
+.edw textarea::selection{background:color-mix(in srgb,var(--blue) 30%,transparent);color:transparent}
+.k{color:var(--red);font-weight:600}.s{color:var(--blue)}.n{color:var(--green)}
+.res{background:#0d0d0f;color:#f2f2f2;border-radius:12px;padding:10px 14px;min-height:120px;overflow-x:auto;border:1px solid var(--line)}
+.res table{border-collapse:collapse;font:14px/1.4 "JetBrains Mono",monospace;width:100%}
+.res th{color:#ff6b78;text-align:left;font-weight:600;padding:4px 14px 7px 0;border-bottom:1px solid #333;white-space:nowrap}
+.res td{padding:4px 14px 4px 0;border-bottom:1px solid #222;white-space:nowrap}
+.res td.r{text-align:right}
+.res td.null{color:#ff6b78;font-style:italic}
+.res .meta,.res .empty{color:#a3a7ad;font-size:13px;margin:8px 0 0}
+.res tr.f{animation:flip .3s calc(var(--i)*40ms) both}
+@keyframes flip{from{transform:rotateX(85deg);opacity:0}}
+.tbls{display:grid;gap:4px}
+.tbls div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.tbls button{min-height:32px;padding:0 9px;font:600 13px "JetBrains Mono",monospace}
+.tbls button.seen{border-color:var(--ink)}
+.tbls span{font:13px "JetBrains Mono",monospace;color:var(--mute)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink)}
+.tabs button{border:0;border-radius:8px 8px 0 0;min-height:38px;padding:0 11px;background:none;color:var(--mute);font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.sec h3{font-size:17px;margin:2px 0 7px}
+.ev{display:grid;gap:7px}
+.ev div{border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;font-size:14px}
+.ev div.crime{border-color:var(--red)}.ev div.wit{border-color:var(--blue)}
+.ev div b{display:block;font-size:12px;color:var(--mute)}
+.tl{list-style:none;margin:0 0 0 7px;padding:0 0 0 12px;border-left:3px solid var(--line);display:grid;gap:7px}
+.tl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;font-size:14px;position:relative}
+.tl li::before{content:"";position:absolute;left:-19px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--ink)}
+.tl li.crime::before{background:var(--red)}
+.tl li b{font-family:"JetBrains Mono",monospace;font-size:13px;white-space:nowrap}
+.tl li.crime span{color:var(--red);font-weight:600}
+.new::after{content:"new";margin-left:6px;font:700 10px Inter,sans-serif;background:var(--red);color:#fff;border-radius:4px;padding:1px 4px;vertical-align:2px}
+.skill{background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 13px}
+.skill b{display:block;font-size:12px;opacity:.75}
+.skill code{background:none!important;color:inherit;padding:0!important;display:block;margin-top:3px}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}
+.bdg div{border:1.5px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}
+.bdg svg{width:36px;height:36px;display:block;margin:0 auto 3px}
+.bdg b{display:block;color:var(--ink);font-size:13px}
+.bdg div.off{opacity:.45}
+.lineup{flex:none;position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--ink);display:flex;gap:2px;padding:6px 12px;overflow-x:auto}
+.lineup.arrest{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.lineup .lb{flex:none;width:96px;display:grid;align-content:center;font-size:12px;color:var(--mute);line-height:1.25}
+.lineup .lb b{font:800 16px "Inter Tight",sans-serif;color:var(--ink)}
+.lineup.arrest .lb b{color:var(--red)}
+.face{flex:none;width:84px;min-height:0;padding:4px 2px;border:0;border-radius:10px;background:none;display:grid;justify-items:center;gap:3px;font-weight:600}
+.face svg{width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 3px var(--ring,var(--line))}
+.face .nm{font-size:12px;line-height:1.15;text-align:center}
+.face .tg{font:800 10px "Inter Tight",sans-serif;padding:1px 5px;border-radius:3px;color:#fff;background:var(--ring,transparent);min-height:14px}
+.face.victim,.face.witness{--ring:var(--blue)}.face.suspect{--ring:var(--red)}.face.prime{--ring:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.face.cleared{--ring:var(--green);opacity:.55}.face.unknown{opacity:.4}
+.face.open{background:var(--soft)}
+.face.nw .nm::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:3px;vertical-align:1px}
+#pop{position:fixed;z-index:20;width:min(300px,calc(100vw - 24px));background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;gap:8px}
+#pop[hidden]{display:none}
+#pop .hd{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}
+#pop svg{width:52px;height:52px;border-radius:50%}
+#pop h3{font-size:18px}
+#pop small{color:var(--mute);font-size:13px}
+#pop ul{margin:0;padding-left:18px;font-size:14px}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{background:#e2001a;color:#fff;padding:16px 20px}
+.dh h2{font-size:30px;font-weight:800}
+.dh .stars{font-size:26px;letter-spacing:3px;color:#ffd34d}
+.dh .stars span{opacity:.35;color:#fff}
+.dh small{font-weight:600;opacity:.9}
+.dbody{padding:16px 20px;display:grid;gap:12px}
+.dbody ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.dbody h3{font-size:16px}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:0 20px 18px}
+.files{grid-template-columns:minmax(0,1fr)!important;max-width:1200px;width:100%;margin:0 auto}
+.files h2{font-size:clamp(28px,3vw,40px)}
+.files>p{color:var(--mute);max-width:65ch}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.case{border:2px solid var(--ink);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start;text-align:left;font-weight:400;min-height:0;background:var(--bg)}
+.case .num{font-size:44px;font-weight:800;color:var(--red);line-height:.9}
+.case h3{font-size:20px}
+.case small{color:var(--mute);font-size:13px}
+.case .sk{font:600 13px "JetBrains Mono",monospace}
+.case .stamp{justify-self:start;font:800 12px "Inter Tight",sans-serif;padding:2px 7px;border-radius:4px;border:2px solid var(--green);color:var(--green);transform:rotate(-3deg)}
+.case.soon{border-color:var(--line);border-style:dashed;opacity:.6;cursor:default}
+.case.soon .num{color:var(--mute)}
+.privacy{font-size:13px;color:var(--mute)}
+.flash{animation:fl 1s ease-out}
+@keyframes fl{from{box-shadow:0 0 0 5px var(--red)}to{box-shadow:0 0 0 0 transparent}}
+.toasts{position:fixed;right:16px;bottom:120px;display:grid;gap:8px;z-index:30;max-width:min(300px,calc(100vw - 32px))}
+.toast{background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 13px;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tin .3s ease-out}
+.toast small{display:block;font-weight:400;opacity:.8}
+@keyframes tin{from{transform:translateY(-8px);opacity:0}}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}.stops{grid-row:auto}.brand h1{font-size:19px}.stats{gap:4px 14px}.face{width:66px}.face svg{width:42px;height:42px}.lineup .lb{width:70px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand" id="brand"><h1><small>Zürich police</small>City case files</h1></div><ol class="stops" id="stops" aria-label="Case progress"></ol><div class="stats" id="stats"></div></header>
+<main id="main"><p style="padding:16px">Loading the case files…</p></main>
+<nav class="lineup" id="lineup" aria-label="Suspect line-up" hidden></nav>
+<div id="pop" role="dialog" aria-label="Person details" hidden></div>
+<dialog id="dlg" aria-label="Step result"></dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script id="data">window.GAME = {"CASE_FILES":["cases/01-bike.json","cases/02-ghost.json"],"SOON":[{"n":3,"title":"The swapped painting","place":"Kunsthaus","skill":"LIKE · text functions"},{"n":4,"title":"Alarm at the jeweller","place":"Bahnhofstrasse","skill":"Time windows · self-join"},{"n":5,"title":"The empty enclosure","place":"Zoo Zürich","skill":"CASE WHEN"},{"n":6,"title":"Lost on the lake","place":"Lake ferry","skill":"Dates · COALESCE"},{"n":7,"title":"Pickpockets on parade","place":"Street Parade","skill":"HAVING · nested subqueries"},{"n":8,"title":"The leaked exam","place":"ETH","skill":"WITH (CTEs)"},{"n":9,"title":"Bags at the Letten","place":"Letten river bath","skill":"UNION · EXCEPT"},{"n":10,"title":"The fastest liar","place":"Uetliberg trail race","skill":"Window functions"}],"RANKS":[[0,"Trainee"],[150,"Constable"],[500,"Detective"],[1100,"Inspector"],[1900,"Chief Inspector"],[2700,"Commissioner"]],"BADGES":[["first","First query","Run any query"],["oops","Errors are clues","Read your first error message"],["tinker","Tinkerer","Change an example and run it"],["explorer","Explorer","Query every table in a case"],["streak","Sharp eye","5 perfect solves in a row"],["clean","Clean stop","Every step of a stop at 3 stars"],["join3","Triple join","Join three tables in one query"],["ghost","Ghost hunter","Use LEFT JOIN with IS NULL"],["closed","Case closed","Close any case"],["nodoubt","No doubt","Arrest the culprit on the first try"],["two","Double act","Close two cases"]],"VOGEL":{"s":"#f0c4a0","h":"#b8452a","hs":"bob","c":"#111","g":1}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G = window.GAME, RANKS = G.RANKS, BADGES = G.BADGES;
+let CASES = [];
+const BASE = {example: 10, try: 20, harder: 40};
+const STAMP = {victim: 'Victim', witness: 'Witness', suspect: 'Suspect', cleared: 'Cleared', prime: 'Prime suspect', caught: 'Arrested'};
+const KEY = 'sql-city-cases-v3';
+const fresh = () => ({cid: null, cs: {}, xp: 0, badges: [], seen: {}, streak: 0, tab: 'notes'});
+const freshCase = () => ({i: 0, max: 0, done: {}, fails: 0, hint: 0, shown: 0, view: 'step', caught: 0, wrong: 0, last: -1, draft: null, react: null, t0: 0});
+let S = fresh(), SQL = null, DB = null, pop = null;
+const C = () => CASES.find(c => c.id === S.cid);
+const K = () => S.cs[S.cid] || (S.cs[S.cid] = freshCase());
+const ST = () => C().steps[K().i];
+
+// ---------- practice log (artifact db; owner only) ----------
+let logQ = Promise.resolve();
+function logEv(type, extra) {
+  if (!DB || !S.cid) return;
+  const s = ST(), rec = Object.assign({at: new Date().toISOString(), type: type, case: S.cid, step: K().i, title: s.title, kind: s.kind}, extra || {});
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  logQ = logQ.then(() => DB.doc('log/' + id).set(rec)).catch(() => {});
+}
+const secs = () => K().t0 ? Math.round((Date.now() - K().t0) / 1000) : null;
+
+// ---------- SQL ----------
+const exec = q => { const db = new SQL.Database(); try { db.run(C().seed); const r = db.exec(q); return r.length ? r[r.length - 1] : {columns: [], values: []}; } finally { db.close(); } };
+const key = row => JSON.stringify(row.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v));
+const bare = c => c.toLowerCase().replace(/^.*\./, '').replace(/\s+/g, '');
+function compare(u, e, ordered) {
+  if (!u.columns.length) return 'Your query returned no rows. Loosen a condition.';
+  if (u.columns.length !== e.columns.length) return 'I need ' + e.columns.length + ' column' + (e.columns.length > 1 ? 's' : '') + ' (' + e.columns.join(', ') + '), you gave me ' + u.columns.length + '.';
+  const map = e.columns.map(c => u.columns.map(bare).indexOf(bare(c)));
+  const rows = map.every(i => i >= 0) ? u.values.map(r => map.map(i => r[i])) : u.values;
+  const a = rows.map(key), b = e.values.map(key);
+  if (a.length !== b.length) return 'I expected ' + b.length + ' row' + (b.length === 1 ? '' : 's') + ', you got ' + a.length + '. ' + (a.length > b.length ? 'Your filter lets too much through.' : 'Your filter is too strict.');
+  if (ordered && a.join() === b.join()) return null;
+  if ([...a].sort().join() === [...b].sort().join()) return ordered ? 'Right rows, wrong order. Check your ORDER BY.' : null;
+  return 'Right number of rows, but different values. Compare your conditions with the task.';
+}
+function friendly(m) {
+  if (/no such column/.test(m)) return m + '. Check the spelling against the tables under the results.';
+  if (/no such table/.test(m)) return m + '. The table names are listed under the results.';
+  if (/syntax error/.test(m)) return m + '. Check commas, quotes and clause order: SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.';
+  if (/ambiguous/.test(m)) return m + '. Two tables have that column: write table.column.';
+  return m;
+}
+const fmt = v => v === null ? 'NULL' : typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : String(v);
+function table(r) {
+  if (!r.columns.length) return '<p class="empty">No rows came back.</p>';
+  const num = r.values[0].map(v => typeof v === 'number');
+  return '<table><thead><tr>' + r.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+    r.values.slice(0, 100).map((row, i) => '<tr class="f" style="--i:' + Math.min(i, 20) + '">' + row.map((v, j) => '<td class="' + (num[j] ? 'r' : '') + (v === null ? ' null' : '') + '">' + esc(fmt(v)) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table><p class="meta">' + r.values.length + ' row' + (r.values.length === 1 ? '' : 's') + '</p>';
+}
+
+// ---------- drawing ----------
+const HAIR = {
+  short: 'M12 15c0-6 4-9 8-9s8 3 8 9c-2-3-5-4-8-4s-6 1-8 4z',
+  bob: 'M11 19c-1-8 3-13 9-13s10 5 9 13l-1 5h-2v-9c-2-2-4-3-6-3s-4 1-6 3v9h-2z',
+  long: 'M11 19c-1-8 3-13 9-13s10 5 9 13l1 11h-4V15c-2-2-4-3-6-3s-4 1-6 3v15h-4z',
+  bald: 'M12 18c0-3 1-5 2-6v7zM28 18c0-3-1-5-2-6v7z',
+  curly: 'M11 15a4 4 0 0 1 5-6a4 4 0 0 1 8 0a4 4 0 0 1 5 6c-3-2-6-3-9-3s-6 1-9 3z',
+  bun: 'M12 15c0-6 4-9 8-9s8 3 8 9c-2-3-5-4-8-4s-6 1-8 4zM17 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  cap: 'M12 15c0-6 4-9 8-9s8 3 8 9c-2-3-5-4-8-4s-6 1-8 4z'
+};
+function av(c) {
+  if (!c) return '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="var(--soft)"/><circle cx="20" cy="17" r="8" fill="var(--line)"/><path d="M6 40c0-8 6-12 14-12s14 4 14 12z" fill="var(--line)"/></svg>';
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="var(--soft)"/>' +
+    '<path d="M6 40c0-8 6-12 14-12s14 4 14 12z" fill="' + c.c + '"/><rect x="17" y="22" width="6" height="7" fill="' + c.s + '"/>' +
+    '<circle cx="20" cy="17" r="8" fill="' + c.s + '"/>' +
+    (c.b ? '<path d="M13 19c1 6 4 8 7 8s6-2 7-8c-2 2-4 3-7 3s-5-1-7-3z" fill="' + c.h + '"/>' : '') +
+    '<path d="' + HAIR[c.hs] + '" fill="' + c.h + '"/>' +
+    (c.cap ? '<path d="M11 14c0-5 4-8 9-8s9 3 9 8zM20 12.5h11v2.5H20z" fill="' + c.cap + '"/>' : '') +
+    '<circle cx="17" cy="17.5" r="1" fill="#222"/><circle cx="23" cy="17.5" r="1" fill="#222"/>' +
+    (c.g ? '<g fill="none" stroke="#222" stroke-width=".9"><circle cx="17" cy="17.5" r="2.4"/><circle cx="23" cy="17.5" r="2.4"/><path d="M19.4 17.5h1.2"/></g>' : '') +
+    '<path d="M18 21.5q2 1.3 4 0" stroke="#7a4a3a" stroke-width=".9" fill="none"/></svg>';
+}
+function shield(n) {
+  let s = '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2l13 5v9c0 8-6 13-13 16C10 29 4 24 4 16V7z" fill="#fff"/>';
+  for (let k = 0; k <= n; k++) s += '<path d="M11 ' + (8 + k * 3.6) + 'l6 3 6-3" stroke="#e2001a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  return s + '</svg>';
+}
+function medal(on) {
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 2h6l3 12h-6zM27 2h-6l-3 12h6z" fill="' + (on ? 'var(--blue)' : 'var(--line)') + '"/><circle cx="20" cy="25" r="12" fill="' + (on ? 'var(--red)' : 'var(--line)') + '"/><path d="M20 17l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="' + (on ? '#fff' : 'var(--soft)') + '"/></svg>';
+}
+const facts = t => String(t).replace(/\[([^\]]+)\]\((\w+)\)/g, '<button class="fact" data-ref="$2">$1</button>');
+const vogel = (txt, cls) => '<div class="vo">' + av(G.VOGEL) + '<div class="bub ' + (cls || '') + '"><b>Kommissarin Vogel</b>' + facts(txt) + '</div></div>';
+const starStr = (n, max) => '★'.repeat(n) + '<span>' + '★'.repeat(Math.max(0, max - n)) + '</span>';
+
+// ---------- state helpers ----------
+const rankIx = xp => RANKS.reduce((a, r, i) => xp >= r[0] ? i : a, 0);
+const caseStars = (c, k) => Object.keys(k.done).reduce((a, i) => a + k.done[i][0], 0);
+const caseMax = c => c.steps.filter(s => s.kind !== 'example').length * 3;
+const starsAll = () => CASES.reduce((a, c) => a + (S.cs[c.id] ? caseStars(c, S.cs[c.id]) : 0), 0);
+const chSteps = ch => C().steps.map((s, i) => i).filter(i => C().steps[i].ch === ch);
+const chDone = ch => chSteps(ch).every(i => K().done[i]);
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function toast(t, sub) {
+  const d = document.createElement('div'); d.className = 'toast';
+  d.innerHTML = esc(t) + (sub ? '<small>' + esc(sub) + '</small>' : '');
+  const box = $('#toasts'); box.append(d); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => d.remove(), 3000);
+}
+function award(id) {
+  if (S.badges.includes(id)) return;
+  S.badges.push(id); const b = BADGES.find(x => x[0] === id);
+  toast('Badge: ' + b[1], b[2]); logEv('badge', {badge: id});
+}
+function addXP(n) {
+  const before = rankIx(S.xp); S.xp += n; const after = rankIx(S.xp);
+  if (after > before) toast('Promoted to ' + RANKS[after][1], 'Vogel nods. Barely, but she nods.');
+}
+// Replays the effects of every solved step, so the board always matches progress.
+function board() {
+  const B = {reveal: 0, p: {}, ev: [], tl: []}, k = K();
+  Object.keys(k.done).map(Number).sort((a, b) => a - b).forEach(i => (C().steps[i].fx || []).forEach(f => {
+    const nw = i === k.last;
+    if (f.reveal) B.reveal = 1;
+    if (f.p) { const P = B.p[f.p] || (B.p[f.p] = {tags: [], st: ''}); if (f.st) P.st = f.st; if (f.tag) P.tags.push(f.tag); if (nw) P.nw = 1; }
+    if (f.e) { const o = {id: f.e, x: f.x, k: f.k || '', l: f.l, nw: nw}; const j = B.ev.findIndex(e => e.id === f.e); if (j < 0) B.ev.push(o); else B.ev[j] = o; }
+    if (f.t) B.tl.push({t: f.t, x: f.x, k: f.k || '', nw: nw});
+  }));
+  B.tl.sort((a, b) => a.t < b.t ? -1 : 1);
+  if (k.caught) (B.p[C().culprit] || (B.p[C().culprit] = {tags: []})).st = 'caught';
+  return B;
+}
+
+// ---------- render ----------
+function renderTop() {
+  const r = rankIx(S.xp), nx = RANKS[r + 1];
+  const pct = nx ? Math.round((S.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) * 100) : 100;
+  $('#brand').innerHTML = S.cid ? '<button id="files">All cases</button><h1><small>Case ' + C().n + ' of 10</small>' + esc(C().title) + '</h1>' : '<h1><small>Zürich police</small>City case files</h1>';
+  $('#stats').innerHTML = '<div class="rank">' + shield(r) + '<div><b>' + RANKS[r][1] + '</b><small>' + S.xp + ' XP' + (nx ? ' · ' + (nx[0] - S.xp) + ' to ' + nx[1] : '') + '</small><div class="xp"><i style="width:' + pct + '%"></i></div></div></div>' +
+    '<div class="pill">★ ' + starsAll() + '</div><div class="pill">' + S.badges.length + '<span> / ' + BADGES.length + ' badges</span></div>';
+  const ol = $('#stops');
+  if (!S.cid) { ol.innerHTML = ''; return; }
+  const chs = C().chapters, n = chs.length + 1, k = K(), cur = k.view === 'arrest' ? n - 1 : ST().ch;
+  ol.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
+  ol.style.setProperty('--h', '100% / ' + (2 * n));
+  ol.style.setProperty('--done', 'calc((100% - 100% / ' + n + ') * ' + (cur / (n - 1)) + ')');
+  ol.innerHTML = chs.concat([{n: 'Arrest'}]).map((c, i) => {
+    const ok = i === n - 1 ? k.caught : chDone(i);
+    const open = i === n - 1 ? !!k.done[C().steps.length - 1] : chSteps(i)[0] <= k.max;
+    return '<li class="' + (i === cur ? 'now' : ok ? 'ok' : '') + '"><button data-stop="' + i + '"' + (open ? '' : ' disabled') + ' aria-label="Stop ' + (i + 1) + ': ' + esc(c.n) + '">' + (ok && i !== cur ? '✓' : i + 1) + '</button><span>' + esc(c.n) + '</span></li>';
+  }).join('');
+}
+function renderFiles() {
+  const cards = CASES.map(c => {
+    const k = S.cs[c.id], st = k ? caseStars(c, k) : 0, done = k ? Object.keys(k.done).length : 0;
+    return '<button class="case" data-case="' + c.id + '"><span class="num">' + c.n + '</span><h3>' + esc(c.title) + '</h3><small>' + esc(c.blurb) + '</small>' +
+      '<small>' + (k && k.caught ? '<span class="stamp">Closed</span> ' : done ? 'In progress · ' + done + ' / ' + c.steps.length + ' steps · ' : 'New · ' + c.steps.length + ' steps · ') + '★ ' + st + ' / ' + caseMax(c) + '</small></button>';
+  }).join('') + G.SOON.map(c => '<div class="case soon"><span class="num">' + c.n + '</span><h3>' + esc(c.title) + '</h3><small>' + esc(c.place) + '</small><span class="sk">' + esc(c.skill) + '</span><small>Coming soon</small></div>').join('');
+  $('#main').className = 'files';
+  $('#main').innerHTML = '<div class="col"><h2>Ten mysteries across Zürich</h2><p>Each case teaches new SQL through a real investigation. Start with case 1 if SQL is new to you.</p><div class="cases">' + cards + '</div>' +
+    '<p class="privacy">Your queries, hints and times are saved privately to this page so the challenges can be tuned to you.' + (DB ? '' : ' (Saving is off in this view.)') + '</p></div>';
+  $('#lineup').hidden = true;
+}
+function renderGame() {
+  $('#main').className = 'game';
+  if (!$('#mis')) {
+    $('#main').innerHTML = '<section class="col" id="mis" aria-live="polite"></section>' +
+      '<section class="col" aria-label="Query console"><div class="lbl"><label for="q">Your query</label><span>Ctrl + Enter runs it</span></div>' +
+      '<div class="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="q" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>' +
+      '<div class="acts"><button class="go" id="run">Run query</button><button id="reset">Reset editor</button></div><div id="fb"></div>' +
+      '<div class="res" id="out"></div><div class="tbls" id="schema"></div></section>' +
+      '<aside class="col notes" id="notes" aria-label="Case notes"></aside>';
+    $('#q').addEventListener('input', () => { K().draft = $('#q').value; hl(); save(); });
+    $('#q').addEventListener('scroll', () => { $('#hl').scrollTop = $('#q').scrollTop; });
+    $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } });
+    $('#out').innerHTML = '<p class="empty">Results show up here.</p>';
+  }
+  renderMis(); renderNotes(); renderSchema(); renderLineup();
+}
+function renderMis() {
+  const k = K(), c = C();
+  let h = '';
+  if (k.view === 'arrest') {
+    h = '<div class="ch"><span class="num">' + (c.chapters.length + 1) + '</span><div><b>Final stop</b><h2>Make the arrest</h2></div></div>';
+    h += k.caught ? vogel(c.ending, 'good') + '<div class="acts"><button class="go" id="files2">Back to the case files</button></div>'
+      : vogel('Everything you need is in your notes and the line-up below. Click a face, then arrest. Choose well: a wrong arrest costs the first-try badge.') + (k.react ? vogel(k.react.x, k.react.k) : '');
+    $('#mis').innerHTML = h; return;
+  }
+  const s = ST(), ids = chSteps(s.ch), d = k.done[k.i];
+  const pot = s.kind === 'example' ? 0 : k.shown ? 1 : Math.max(1, 3 - k.fails - (k.hint ? 1 : 0));
+  h += '<div class="ch"><span class="num">' + (s.ch + 1) + '</span><div><b>Stop ' + (s.ch + 1) + ' · step ' + (ids.indexOf(k.i) + 1) + ' of ' + ids.length + '</b><h2>' + esc(c.chapters[s.ch].n) + '</h2><div class="dots">' +
+    ids.map(i => '<i class="' + (k.done[i] ? 'ok' : '') + (i === k.i ? ' now' : '') + '">' + (k.done[i] ? (c.steps[i].kind === 'example' ? '✓' : '★'.repeat(k.done[i][0])) : ids.indexOf(i) + 1) + '</i>').join('') + '</div></div></div>';
+  h += vogel(s.say);
+  if (s.kind === 'example') {
+    h += '<div class="box"><header><span>Example: run it, then read it</span><span>' + (d ? '✓ done' : '+' + BASE.example + ' XP') + '</span></header><div><h3>' + s.title + '</h3><pre>' + esc(s.q) + '</pre>' +
+      '<div class="read"><b>Read it aloud</b>' + s.read + '</div><p>' + s.explain + '</p>' +
+      '<div class="acts"><button class="go" id="runex">' + (d ? 'Run it again' : 'Run the example') + '</button></div><p class="worth">Then change something in the editor and run it again, to see what happens.</p></div></div>';
+  } else {
+    h += '<div class="box task"><header><span>Your task' + (s.kind === 'harder' ? ': harder' : ': similar to the example') + '</span><span>' + (d ? '★'.repeat(d[0]) + ' solved' : '') + '</span></header><div><h3>' + s.title + '</h3><p class="tasktext">' + facts(s.task) + '</p>' +
+      (s.learn ? '<div class="idea"><b>New idea</b>' + s.learn + '</div>' : '') +
+      (d ? '' : '<p class="worth">Worth <em>' + '★'.repeat(pot) + '</em> · ' + BASE[s.kind] * pot + ' XP' + (k.fails ? ' · ' + k.fails + ' miss' + (k.fails > 1 ? 'es' : '') : '') + '</p>') +
+      (k.hint && !d ? '<div class="hint"><b>Hint:</b> ' + s.hint + '</div>' : '') +
+      (d ? '' : '<div class="acts"><button id="hint"' + (k.hint ? ' disabled' : '') + '>Hint (−1 ★)</button>' + (k.fails >= 2 ? '<button id="ans">Show answer</button>' : '') + '</div>') + '</div></div>';
+  }
+  h += '<div class="acts">' + (k.i > 0 ? '<button id="prev">Back</button>' : '') + (d ? '<button class="go" id="next">' + nextLabel() + '</button>' : '') + '</div>';
+  $('#mis').innerHTML = h;
+  $('#fb').innerHTML = k.react ? vogel(k.react.x, k.react.k) : '';
+}
+function nextLabel() {
+  const c = C(), k = K(), s = ST(), ids = chSteps(s.ch);
+  if (k.i === c.steps.length - 1) return 'Make the arrest';
+  return ids[ids.length - 1] === k.i ? 'Next stop: ' + esc(c.chapters[s.ch + 1].n) : 'Next step';
+}
+function renderNotes() {
+  const B = board(), c = C(), k = K(), done = c.chapters.filter((x, i) => chDone(i));
+  const tabs = [['notes', 'Notes ' + (B.ev.length + B.tl.length)], ['sk', 'Skills ' + done.length], ['bd', 'Badges ' + S.badges.length]];
+  let h = '<div class="tabs" role="tablist">' + tabs.map(t => '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>';
+  if (S.tab === 'notes') {
+    h += '<div class="sec"><h3>Evidence</h3>' + (B.ev.length ? '<div class="ev">' + B.ev.map(e => '<div id="ref-' + e.id + '" class="' + e.k + '"><b class="' + (e.nw ? 'new' : '') + '">' + esc(e.l) + '</b>' + esc(e.x) + '</div>').join('') + '</div>' : '<p class="worth">Nothing yet. Solve steps to find evidence.</p>') + '</div>';
+    if (B.tl.length) h += '<div class="sec"><h3>Timeline</h3><ol class="tl">' + B.tl.map(t => '<li class="' + t.k + '"><b>' + esc(t.t) + '</b><span class="' + (t.nw ? 'new' : '') + '">' + esc(t.x) + '</span></li>').join('') + '</ol></div>';
+  } else if (S.tab === 'sk') {
+    h += done.length ? done.map(x => '<div class="skill"><b>' + esc(x.skill.t) + ' · ' + esc(x.skill.r) + '</b><code>' + esc(x.skill.c).replace(/\n/g, '<br>') + '</code></div>').join('') : '<p class="worth">Clear a stop to unlock its skill card. Together they become your SQL cheat sheet.</p>';
+  } else {
+    h += '<div class="bdg">' + BADGES.map(b => '<div class="' + (S.badges.includes(b[0]) ? '' : 'off') + '">' + medal(S.badges.includes(b[0])) + '<b>' + esc(b[1]) + '</b>' + esc(b[2]) + '</div>').join('') + '</div>';
+  }
+  $('#notes').innerHTML = h;
+}
+function renderSchema() {
+  const seen = S.seen[S.cid] || [];
+  $('#schema').innerHTML = '<div class="lbl"><span>Tables in this case: click one to preview it</span></div>' + C().tables.map(t => '<div><button data-t="' + t + '" class="' + (seen.includes(t) ? 'seen' : '') + '">' + t + '</button><span>' + (COLS[S.cid][t] || []).join(' · ') + '</span></div>').join('');
+}
+function renderLineup() {
+  const B = board(), k = K(), L = C().lineup, arrest = k.view === 'arrest' && !k.caught;
+  const el = $('#lineup'); el.hidden = false; el.className = 'lineup' + (arrest ? ' arrest' : '');
+  el.innerHTML = '<div class="lb"><b>' + (arrest ? 'Who did it?' : 'Line-up') + '</b>' + (arrest ? 'Click a face to arrest' : 'Click a face for details') + '</div>' +
+    Object.keys(L).map(id => {
+      const P = B.p[id] || {tags: [], st: ''}, p = L[id];
+      if (!B.reveal) return '<div class="face unknown">' + av(null) + '<span class="nm">?</span><span class="tg"></span></div>';
+      const st = P.st === 'caught' ? 'prime' : P.st;
+      return '<button class="face ' + st + (P.nw ? ' nw' : '') + (pop === id ? ' open' : '') + '" data-face="' + id + '" id="ref-p' + id + '" aria-label="' + esc(p.n) + (P.st ? ', ' + STAMP[P.st] : '') + '">' + av(p.av) + '<span class="nm">' + esc(p.n) + '</span><span class="tg">' + (P.st ? STAMP[P.st] : '') + '</span></button>';
+    }).join('');
+}
+function openPop(id) {
+  const B = board(), P = B.p[id] || {tags: [], st: ''}, p = C().lineup[id], k = K();
+  const arrest = k.view === 'arrest' && !k.caught;
+  pop = id; renderLineup();
+  const el = $('#pop');
+  el.innerHTML = '<div class="hd">' + av(p.av) + '<div><h3>' + esc(p.n) + '</h3><small>' + esc(p.d) + (P.st ? ' · ' + STAMP[P.st] : '') + '</small></div></div>' +
+    (P.tags.length ? '<ul>' + P.tags.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<p class="worth">No facts about this person yet.</p>') +
+    (arrest ? '<button class="go" data-accuse="' + id + '">Arrest ' + esc(p.n.split(' ')[0]) + '</button>' : '');
+  el.hidden = false;
+  const r = document.getElementById('ref-p' + id).getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
+  el.style.top = Math.max(12, r.top - h - 10) + 'px';
+}
+function closePop() { if (pop === null) return; pop = null; $('#pop').hidden = true; if (S.cid) renderLineup(); }
+function render() { closePop(); renderTop(); if (S.cid) renderGame(); else renderFiles(); save(); }
+
+// ---------- dialog ----------
+function dialog(head, body, buttons) {
+  const d = $('#dlg');
+  d.innerHTML = '<div class="dh">' + head + '</div><div class="dbody">' + body + '</div><div class="dfoot">' + buttons + '</div>';
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  const p = d.querySelector('.go'); if (p) p.focus();
+}
+function closeDlg() { const d = $('#dlg'); if (d.open) d.close(); }
+function addedList(s) {
+  const L = C().lineup;
+  return (s.fx || []).map(f => f.reveal ? 'The line-up at the bottom is filled' : f.e ? f.l + ': ' + f.x : f.t ? f.t + ': ' + f.x : f.p && f.tag ? L[f.p].n + ': ' + f.tag : f.p ? L[f.p].n + ' is now ' + STAMP[f.st].toLowerCase() : '').filter(Boolean);
+}
+function solvedDialog(stars, xp) {
+  const c = C(), k = K(), s = ST(), ids = chSteps(s.ch), lastOfCh = ids[ids.length - 1] === k.i, added = addedList(s);
+  let head = '<small>' + (s.kind === 'example' ? 'Example done' : 'Solved') + ' · +' + xp + ' XP</small><h2>' + (s.kind === 'example' ? 'Good. Now you try.' : stars === 3 ? 'Perfect.' : stars === 2 ? 'Solved.' : 'Got there.') + '</h2>' + (s.kind === 'example' ? '' : '<div class="stars">' + starStr(stars, 3) + '</div>');
+  let body = vogel(s.win, 'good');
+  if (added.length) body += '<h3>Added to your notes</h3><ul>' + added.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>';
+  if (lastOfCh) {
+    const st = ids.reduce((a, i) => a + k.done[i][0], 0), mx = ids.filter(i => c.steps[i].kind !== 'example').length * 3;
+    body += '<h3>Stop ' + (s.ch + 1) + ' cleared: ' + esc(c.chapters[s.ch].n) + ' · ' + st + ' / ' + mx + ' ★</h3><div class="skill"><b>Skill card unlocked · ' + esc(c.chapters[s.ch].skill.t) + '</b><code>' + esc(c.chapters[s.ch].skill.c).replace(/\n/g, '<br>') + '</code></div>';
+  } else if (s.kind === 'example') {
+    body += '<p>Next: a task that looks like this example. Change it to answer the new question.</p>';
+  }
+  dialog(head, body, '<button id="stay">Stay here</button><button class="go" id="next">' + nextLabel() + '</button>');
+}
+
+// ---------- editor ----------
+const KW = /('(?:[^']|'')*'?)|\b(SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|IN|JOIN|LEFT|ON|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|AS|BETWEEN|COUNT|SUM|AVG|MIN|MAX|LIKE|IS|NULL)\b|\b(\d+(?:\.\d+)?)\b/gi;
+function hl() {
+  const t = $('#q').value; let o = '', last = 0;
+  t.replace(KW, (m, s, k, n, off) => { o += esc(t.slice(last, off)) + '<span class="' + (s ? 's' : k ? 'k' : 'n') + '">' + esc(m) + '</span>'; last = off + m.length; return m; });
+  $('#hl').innerHTML = o + esc(t.slice(last)) + '\n ';
+  $('#hl').scrollTop = $('#q').scrollTop;
+}
+function setQ(v) { $('#q').value = v; K().draft = v; hl(); }
+
+// ---------- play ----------
+function openCase(id) {
+  S.cid = id; const k = K();
+  if (!k.t0) k.t0 = Date.now();
+  $('#main').innerHTML = '';
+  render();
+  setQ(k.draft != null ? k.draft : ST().q || '');
+}
+function go(i) {
+  const k = K(); closeDlg();
+  k.i = i; k.view = 'step'; k.fails = 0; k.hint = 0; k.shown = 0; k.react = null; k.t0 = Date.now();
+  render();
+  if (ST().q) setQ(ST().q);
+  $('#out').innerHTML = '<p class="empty">Results show up here.</p>';
+  $('#mis').scrollTop = 0;
+  if (innerWidth < 1100) $('#mis').scrollIntoView({behavior: 'smooth'});
+}
+function next() {
+  const k = K();
+  if (k.i === C().steps.length - 1) { closeDlg(); k.view = 'arrest'; k.react = null; render(); return; }
+  go(k.i + 1);
+}
+function solve() {
+  const k = K(), s = ST();
+  if (k.done[k.i]) { k.react = {k: 'good', x: 'Still correct. Play with it as much as you like.'}; return; }
+  const stars = s.kind === 'example' ? 0 : k.shown ? 1 : Math.max(1, 3 - k.fails - (k.hint ? 1 : 0));
+  const xp = s.kind === 'example' ? BASE.example : BASE[s.kind] * stars;
+  k.done[k.i] = [stars, xp]; k.last = k.i; k.react = {k: 'good', x: s.win};
+  k.max = Math.max(k.max, Math.min(k.i + 1, C().steps.length - 1));
+  logEv('solved', {stars: stars, xp: xp, fails: k.fails, hint: k.hint, shown: k.shown, secs: secs()});
+  addXP(xp);
+  if (s.kind !== 'example') { S.streak = stars === 3 ? S.streak + 1 : 0; if (S.streak >= 5) award('streak'); }
+  const ids = chSteps(s.ch);
+  if (ids.every(i => k.done[i]) && ids.every(i => C().steps[i].kind === 'example' || k.done[i][0] === 3)) award('clean');
+  if (s.fx) S.tab = 'notes';
+  render();
+  solvedDialog(stars, xp);
+}
+function run() {
+  if (!SQL || !S.cid) return;
+  const k = K(), q = $('#q').value, s = ST();
+  let r;
+  try { r = exec(q); }
+  catch (e) {
+    award('oops');
+    const step = k.view === 'step' && s.kind !== 'example' && !k.done[k.i];
+    if (step) k.fails++;
+    k.react = {k: 'bad', x: esc(friendly(e.message))};
+    logEv('run', {q: q, outcome: 'error', why: e.message, secs: secs()});
+    $('#out').innerHTML = '<p class="empty">The database could not run that query.</p>';
+    renderMis(); renderTop(); save(); return;
+  }
+  $('#out').innerHTML = table(r);
+  award('first');
+  const seen = S.seen[S.cid] || (S.seen[S.cid] = []);
+  C().tables.forEach(t => { if (new RegExp('\\b' + t + '\\b', 'i').test(q) && !seen.includes(t)) seen.push(t); });
+  if (seen.length === C().tables.length) award('explorer');
+  if ((q.match(/\bjoin\b/gi) || []).length >= 2) award('join3');
+  if (/\bleft\s+join\b/i.test(q) && /\bis\s+null\b/i.test(q)) award('ghost');
+  if (k.view !== 'step') { logEv('run', {q: q, outcome: 'free', secs: secs()}); renderSchema(); save(); return; }
+  if (s.kind === 'example') {
+    if (q.replace(/\s+/g, ' ').trim() !== s.q.replace(/\s+/g, ' ').trim()) award('tinker');
+    logEv('run', {q: q, outcome: 'ok', secs: secs()});
+    if (!k.done[k.i]) { solve(); return; }
+    k.react = {k: 'good', x: 'That is what it returns. Change something and run it again.'};
+  } else {
+    const why = compare(r, exec(s.a), s.ordered);
+    logEv('run', {q: q, outcome: why ? 'wrong' : 'ok', why: why || '', secs: secs()});
+    if (why) { if (!k.done[k.i]) k.fails++; k.react = {k: 'bad', x: esc(why)}; }
+    else if (!k.done[k.i]) { solve(); return; }
+    else k.react = {k: 'good', x: 'Still correct.'};
+  }
+  renderMis(); renderSchema(); save();
+}
+function accuse(id) {
+  const k = K(), c = C(); closePop();
+  if (id === c.culprit) {
+    k.caught = 1; k.react = null; logEv('arrest', {who: id, ok: true, wrong: k.wrong});
+    const xp = k.wrong ? 50 : 100;
+    addXP(xp); award('closed'); if (!k.wrong) award('nodoubt');
+    if (CASES.filter(x => S.cs[x.id] && S.cs[x.id].caught).length >= 2) award('two');
+    render();
+    const st = caseStars(c, k), mx = caseMax(c), nextCase = CASES.find(x => !(S.cs[x.id] && S.cs[x.id].caught));
+    dialog('<small>Case ' + c.n + ' closed · +' + xp + ' XP</small><h2>' + esc(c.lineup[id].n) + ' arrested</h2><div class="stars">' + starStr(Math.round(st / mx * 5), 5) + '</div>',
+      '<p>' + esc(c.ending) + '</p><p><b>' + st + ' / ' + mx + ' stars in this case · ' + RANKS[rankIx(S.xp)][1] + ' · ' + S.badges.length + ' / ' + BADGES.length + ' badges</b></p><p>Replay any stop to earn missing stars. The console stays open for your own questions.</p>',
+      '<button id="stay">Stay here</button>' + (nextCase ? '<button class="go" data-case="' + nextCase.id + '">Next case: ' + esc(nextCase.title) + '</button>' : '<button class="go" id="files">Case files</button>'));
+  } else {
+    k.wrong++; logEv('arrest', {who: id, ok: false});
+    k.react = {k: 'bad', x: esc(c.lineup[id].n) + '? ' + esc(c.wrong[id] || c.wrong._)};
+    renderMis(); save();
+  }
+}
+const COLS = {};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (pop !== null && !e.target.closest('#pop') && !(b && b.dataset.face)) closePop();
+  if (!b) return;
+  const id = b.id, d = b.dataset, k = S.cid ? K() : null;
+  if (id === 'run') run();
+  else if (id === 'runex') { setQ(ST().q); run(); }
+  else if (id === 'reset') setQ(ST().q || '');
+  else if (id === 'next') next();
+  else if (id === 'prev') go(k.i - 1);
+  else if (id === 'stay') closeDlg();
+  else if (id === 'hint') { k.hint = 1; logEv('hint', {secs: secs()}); renderMis(); save(); }
+  else if (id === 'ans') { k.shown = 1; logEv('answer', {secs: secs()}); setQ(ST().a.replace(/ (FROM|LEFT JOIN|JOIN|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|AND id) /g, '\n$1 ')); k.react = {k: '', x: 'Here is one way to write it. Read it aloud, then run it.'}; renderMis(); save(); }
+  else if (id === 'files' || id === 'files2') { closeDlg(); S.cid = null; $('#main').innerHTML = ''; render(); }
+  else if (d.case) { closeDlg(); openCase(d.case); }
+  else if (d.stop) { const i = +d.stop; if (i === C().chapters.length) { k.view = 'arrest'; k.react = null; render(); } else go(chSteps(i)[0]); }
+  else if (d.tab) { S.tab = d.tab; renderNotes(); save(); }
+  else if (d.face) { if (pop === d.face) closePop(); else openPop(d.face); }
+  else if (d.accuse) accuse(d.accuse);
+  else if (d.ref) {
+    if (/^p\d+$/.test(d.ref)) { openPop(d.ref.slice(1)); return; }
+    S.tab = 'notes'; renderNotes();
+    const el = document.getElementById('ref-' + d.ref);
+    if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  }
+  else if (d.t) { setQ('SELECT * FROM ' + d.t + ';'); run(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+addEventListener('resize', closePop);
+
+function start(data) {
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  Object.assign(S, data || {});
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S);
+  if (window.claude && window.claude.use) window.claude.use('db').then(d => { DB = d; if (!S.cid) renderFiles(); }).catch(() => {});
+  const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+  Promise.all([initSqlJs(), Promise.all(G.CASE_FILES.map(load))]).then(([lib, cs]) => {
+    SQL = lib; CASES = cs;
+    if (S.cid && !C()) S.cid = null;
+    CASES.forEach(c => { const db = new SQL.Database(); db.run(c.seed); COLS[c.id] = {}; c.tables.forEach(t => { COLS[c.id][t] = db.exec('PRAGMA table_info(' + t + ')')[0].values.map(r => r[1]); }); db.close(); });
+    if (S.cid) openCase(S.cid); else render();
+  }).catch(() => { $('#main').innerHTML = '<p style="padding:16px">The case files did not load. Check your connection and reload.</p>'; });
+}
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start(window.claude && window.claude.hot ? window.claude.hot.data : {});
+}
+</script>
+</body>
+</html>
