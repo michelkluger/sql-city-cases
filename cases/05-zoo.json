@@ -1,0 +1,322 @@
+{
+ "id": "zoo",
+ "n": 5,
+ "title": "The empty enclosure",
+ "blurb": "Mei the red panda is gone from Zoo Zürich. Learn CASE WHEN to label rows and count conditions.",
+ "seed": "CREATE TABLE animals(id INTEGER PRIMARY KEY, name TEXT, species TEXT, enclosure TEXT, weight_kg REAL);\nINSERT INTO animals VALUES (1,'Mei','red panda','R2',5.4),(2,'Taro','red panda','R2',6.1),(3,'Kiri','snow leopard','L1',38.0),\n(4,'Ola','otter','O1',9.2),(5,'Pip','otter','O1',8.7),(6,'Sumo','tapir','T1',210.0),(7,'Lumi','snow leopard','L1',41.5);\nCREATE TABLE keepers(id INTEGER PRIMARY KEY, name TEXT, role TEXT);\nINSERT INTO keepers VALUES (1,'Andrea Zollinger','head keeper'),(2,'Luca Bernasconi','keeper'),(3,'Fatima Haddad','vet'),(4,'Kevin Meili','night guard'),(5,'Simon Egli','keeper'),(6,'Jasmin Wolf','keeper');\nCREATE TABLE feedings(id INTEGER PRIMARY KEY, day TEXT, time TEXT, animal_id INTEGER, keeper_id INTEGER, food_g INTEGER, eaten_g INTEGER);\nINSERT INTO feedings VALUES\n(1,'Mon','08:00',1,2,300,290),(2,'Mon','08:00',2,2,300,300),(3,'Mon','17:00',1,2,300,280),(4,'Mon','17:00',2,2,300,295),\n(5,'Tue','08:00',1,6,300,300),(6,'Tue','08:00',2,6,300,290),(7,'Tue','17:00',1,2,300,270),(8,'Tue','17:00',2,2,300,300),\n(9,'Wed','08:00',1,6,300,0),(10,'Wed','08:00',2,6,300,285),(11,'Wed','17:00',1,6,300,0),(12,'Wed','17:00',2,6,300,300),\n(13,'Mon','09:00',3,1,2000,2000),(14,'Tue','09:00',3,1,2000,1900),(15,'Wed','09:00',3,1,2000,1950),\n(16,'Mon','10:00',4,5,800,800),(17,'Tue','10:00',4,5,800,780),(18,'Wed','10:00',4,5,800,800);\nCREATE TABLE gate_log(id INTEGER PRIMARY KEY, day TEXT, time TEXT, gate TEXT, keeper_id INTEGER, action TEXT);\nINSERT INTO gate_log VALUES\n(1,'Mon','07:55','R2',2,'open'),(2,'Mon','08:10','R2',2,'close'),(3,'Mon','22:00','L1',4,'open'),(4,'Mon','22:05','L1',4,'close'),\n(5,'Tue','07:50','R2',6,'open'),(6,'Tue','08:05','R2',6,'close'),(7,'Tue','16:00','R2',3,'open'),(8,'Tue','16:20','R2',3,'close'),\n(9,'Tue','16:55','R2',2,'open'),(10,'Tue','17:10','R2',2,'close'),(11,'Tue','21:40','R2',5,'open'),(12,'Tue','22:30','O1',4,'open'),\n(13,'Tue','22:35','O1',4,'close'),(14,'Wed','07:45','R2',6,'open'),(15,'Wed','07:47','R2',6,'close');",
+ "tables": [
+  "animals",
+  "keepers",
+  "feedings",
+  "gate_log"
+ ],
+ "culprit": "5",
+ "lineup": {
+  "1": {
+   "n": "Andrea Zollinger",
+   "d": "52 · head keeper",
+   "av": {
+    "s": "#efc19c",
+    "h": "#7a5230",
+    "hs": "bob",
+    "c": "#556b2f",
+    "g": 1
+   }
+  },
+  "2": {
+   "n": "Luca Bernasconi",
+   "d": "30 · keeper",
+   "av": {
+    "s": "#e2b48f",
+    "h": "#2b1a10",
+    "hs": "curly",
+    "c": "#556b2f"
+   }
+  },
+  "3": {
+   "n": "Fatima Haddad",
+   "d": "39 · vet",
+   "av": {
+    "s": "#a8714f",
+    "h": "#1d1410",
+    "hs": "long",
+    "c": "#e8f0f2"
+   }
+  },
+  "4": {
+   "n": "Kevin Meili",
+   "d": "47 · night guard",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#9a9a9a",
+    "hs": "cap",
+    "c": "#1a237e",
+    "cap": "#1a237e",
+    "b": 1
+   }
+  },
+  "5": {
+   "n": "Simon Egli",
+   "d": "33 · keeper",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#c47d2c",
+    "hs": "short",
+    "c": "#556b2f"
+   }
+  },
+  "6": {
+   "n": "Jasmin Wolf",
+   "d": "26 · keeper",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#3a2417",
+    "hs": "bun",
+    "c": "#556b2f"
+   }
+  }
+ },
+ "wrong": {
+  "1": "Andrea never opened a gate this week.",
+  "2": "Luca fed Mei at 17:00 on Tuesday and closed the gate at 17:10. She ate after that.",
+  "3": "Fatima's check-up ended at 16:20, and Mei ate dinner after that.",
+  "4": "Kevin's night rounds were at the leopards and otters, and he closed every gate.",
+  "6": "Jasmin found the empty enclosure on Wednesday morning.",
+  "_": "They never opened gate R2 at night."
+ },
+ "ending": "Simon Egli came back at 21:40 on Tuesday, opened gate R2 and carried Mei out in a pet carrier to sell her to a private collector. A tip from a pet shop led police to a garage in Dietikon, where Mei was found unharmed.",
+ "chapters": [
+  {
+   "n": "Meet the animals",
+   "skill": {
+    "t": "CASE WHEN",
+    "c": "SELECT name,\n  CASE WHEN weight_kg < 10 THEN 'small'\n       WHEN weight_kg < 50 THEN 'medium'\n       ELSE 'large' END\nFROM animals;",
+    "r": "Label rows; the first true WHEN wins."
+   }
+  },
+  {
+   "n": "Did Mei eat?",
+   "skill": {
+    "t": "SUM(CASE WHEN …)",
+    "c": "SELECT animal_id,\n  SUM(CASE WHEN eaten_g = 0 THEN 1 ELSE 0 END)\nFROM feedings GROUP BY animal_id;",
+    "r": "Count only the rows that meet a condition."
+   }
+  },
+  {
+   "n": "The gates",
+   "skill": {
+    "t": "CASE inside GROUP BY + HAVING",
+    "c": "SELECT keeper_id,\n  SUM(CASE WHEN time >= '20:00' THEN 1 ELSE 0 END) AS night\nFROM gate_log GROUP BY keeper_id HAVING night > 0;",
+    "r": "Aggregate labelled rows, then filter the groups."
+   }
+  },
+  {
+   "n": "Close in",
+   "skill": {
+    "t": "CASE for balances",
+    "c": "SELECT gate, day,\n  SUM(CASE WHEN action = 'open' THEN 1 ELSE -1 END)\nFROM gate_log GROUP BY gate, day;",
+    "r": "+1 and -1 cancel out; what is left is open."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Small or large?",
+   "say": "Case 5, Zoo Zürich. Mei the red panda is missing from enclosure R2. Start with the animals.",
+   "q": "SELECT name, weight_kg,\n  CASE WHEN weight_kg < 10 THEN 'small' ELSE 'large' END AS size\nFROM animals;",
+   "read": "Each animal with its weight, labelled small if under 10 kg, otherwise large.",
+   "explain": "<code>CASE WHEN condition THEN value ELSE other END</code> builds a new column, row by row. Think of it as an if/else inside SELECT.",
+   "win": "Mei weighs 5.4 kg. Small enough to carry in a bag.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "e": "mei",
+     "x": "Mei, red panda, 5.4 kg, enclosure R2. Missing since Wednesday morning.",
+     "k": "crime",
+     "l": "Missing animal"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Water or land",
+   "say": "Label each animal by where it lives.",
+   "task": "Show each <code>name</code> and a label: 'water' if the <code>species</code> is 'otter', otherwise 'land'.",
+   "hint": "<code>CASE WHEN species = 'otter' THEN 'water' ELSE 'land' END</code>",
+   "a": "SELECT name, CASE WHEN species = 'otter' THEN 'water' ELSE 'land' END FROM animals;",
+   "win": "Two otters, five land animals."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Three sizes",
+   "say": "Two labels are not enough.",
+   "task": "Show each <code>name</code> and a size: 'small' under 10 kg, 'medium' under 50 kg, otherwise 'large'.",
+   "learn": "A CASE can have several <code>WHEN</code>s. SQL tries them top to bottom and takes the first one that is true.",
+   "hint": "<code>CASE WHEN weight_kg &lt; 10 THEN 'small' WHEN weight_kg &lt; 50 THEN 'medium' ELSE 'large' END</code>",
+   "a": "SELECT name, CASE WHEN weight_kg < 10 THEN 'small' WHEN weight_kg < 50 THEN 'medium' ELSE 'large' END FROM animals;",
+   "win": "Only Sumo the tapir is large."
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Mei's bowl",
+   "say": "When did Mei stop eating?",
+   "q": "SELECT day, time, eaten_g,\n  CASE WHEN eaten_g = 0 THEN 'untouched' ELSE 'eaten' END AS bowl\nFROM feedings WHERE animal_id = 1 ORDER BY day, time;",
+   "read": "Every feeding for Mei, in order, labelled untouched or eaten.",
+   "explain": "Mon, Tue, Wed happen to sort correctly as text.",
+   "win": "Tuesday 17:00 she ate. From Wednesday morning her bowl stayed full.",
+   "fx": [
+    {
+     "t": "Tue 17:00",
+     "x": "Mei eats her dinner"
+    },
+    {
+     "t": "Wed 08:00",
+     "x": "Mei's bowl untouched",
+     "k": "crime"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Taro's bowl",
+   "say": "And her enclosure mate Taro?",
+   "task": "Show <code>day</code>, <code>time</code>, <code>eaten_g</code> and the untouched/eaten label for every feeding of animal 2, in order.",
+   "hint": "Same as the example, with <code>animal_id = 2</code>.",
+   "a": "SELECT day, time, eaten_g, CASE WHEN eaten_g = 0 THEN 'untouched' ELSE 'eaten' END FROM feedings WHERE animal_id = 2 ORDER BY day, time;",
+   "ordered": 1,
+   "win": "Taro ate every meal. Only Mei is gone."
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Total eaten",
+   "say": "Join and sum: how much did each animal eat this week?",
+   "task": "Show each animal <code>name</code> and the total of its <code>eaten_g</code>.",
+   "hint": "<code>FROM feedings JOIN animals ON animals.id = feedings.animal_id GROUP BY animals.name</code>",
+   "a": "SELECT animals.name, SUM(feedings.eaten_g) FROM feedings JOIN animals ON animals.id = feedings.animal_id GROUP BY animals.name;",
+   "win": "Mei ate far less than Taro."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Count the untouched bowls",
+   "say": "Count only the bowls nobody touched, per animal.",
+   "task": "Show each animal <code>name</code> and how many of its feedings had <code>eaten_g</code> = 0.",
+   "learn": "<code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code> counts only the rows where the condition holds.",
+   "hint": "<code>SUM(CASE WHEN feedings.eaten_g = 0 THEN 1 ELSE 0 END)</code>, grouped by name.",
+   "a": "SELECT animals.name, SUM(CASE WHEN feedings.eaten_g = 0 THEN 1 ELSE 0 END) FROM feedings JOIN animals ON animals.id = feedings.animal_id GROUP BY animals.name;",
+   "win": "Mei: 2 untouched bowls. Everyone else: 0. She vanished between Tuesday 17:00 and Wednesday 08:00."
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Gate R2",
+   "say": "Every gate logs who opened and closed it.",
+   "q": "SELECT day, time, keeper_id, action FROM gate_log WHERE gate = 'R2' ORDER BY day, time;",
+   "read": "Every event at gate R2, in order.",
+   "explain": "Look for an open without a close.",
+   "win": "Tuesday 21:40: R2 opened, and never closed.",
+   "fx": [
+    {
+     "t": "Tue 21:40",
+     "x": "Gate R2 opened at night, never closed",
+     "k": "crime"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Day or night",
+   "say": "Label every gate event.",
+   "task": "Show <code>day</code>, <code>time</code>, <code>gate</code> and a label 'night' if the time is 20:00 or later, otherwise 'day'.",
+   "hint": "<code>CASE WHEN time &gt;= '20:00' THEN 'night' ELSE 'day' END</code>",
+   "a": "SELECT day, time, gate, CASE WHEN time >= '20:00' THEN 'night' ELSE 'day' END FROM gate_log;",
+   "win": "Five night events. Who made them?"
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Night events per keeper",
+   "say": "Count night events per keeper.",
+   "task": "Show each <code>keeper_id</code> and its number of gate events at 20:00 or later.",
+   "hint": "<code>SUM(CASE WHEN time &gt;= '20:00' THEN 1 ELSE 0 END)</code>, grouped by keeper_id.",
+   "a": "SELECT keeper_id, SUM(CASE WHEN time >= '20:00' THEN 1 ELSE 0 END) FROM gate_log GROUP BY keeper_id;",
+   "win": "Keeper 4 has four, keeper 5 has one."
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Night owls by name",
+   "say": "Names and roles, only people with night events.",
+   "task": "Show <code>name</code>, <code>role</code> and number of night gate events, only for keepers with at least one.",
+   "learn": "You can name the CASE sum with <code>AS night</code> and use that name in <code>HAVING</code>.",
+   "hint": "<code>… AS night FROM gate_log JOIN keepers ON keepers.id = gate_log.keeper_id GROUP BY keepers.name, keepers.role HAVING night &gt; 0</code>",
+   "a": "SELECT keepers.name, keepers.role, SUM(CASE WHEN gate_log.time >= '20:00' THEN 1 ELSE 0 END) AS night FROM gate_log JOIN keepers ON keepers.id = gate_log.keeper_id GROUP BY keepers.name, keepers.role HAVING night > 0;",
+   "win": "Kevin is the night guard, so night rounds are his job. Simon is a day keeper.",
+   "fx": [
+    {
+     "p": 4,
+     "st": "cleared",
+     "tag": "Night guard: rounds are his job"
+    },
+    {
+     "p": 5,
+     "st": "suspect",
+     "tag": "Day keeper with a night gate event"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "Gates left open",
+   "say": "An open counts +1, a close counts -1. What is left over was never closed.",
+   "q": "SELECT gate, day,\n  SUM(CASE WHEN action = 'open' THEN 1 ELSE -1 END) AS left_open\nFROM gate_log\nGROUP BY gate, day\nHAVING left_open > 0;",
+   "read": "For each gate and day, opens minus closes, keeping only what stayed open.",
+   "explain": "A CASE can return numbers too. Summing +1 and -1 gives a balance.",
+   "win": "Only R2 on Tuesday."
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Who opened R2 at night?",
+   "say": "Put a name on the open gate.",
+   "task": "Show the <code>name</code> and <code>time</code> of every R2 gate event at 20:00 or later.",
+   "hint": "<code>FROM gate_log JOIN keepers ON keepers.id = gate_log.keeper_id WHERE gate = 'R2' AND time &gt;= '20:00'</code>",
+   "a": "SELECT keepers.name, gate_log.time FROM gate_log JOIN keepers ON keepers.id = gate_log.keeper_id WHERE gate_log.gate = 'R2' AND gate_log.time >= '20:00';",
+   "win": "Simon Egli, 21:40.",
+   "fx": [
+    {
+     "p": 5,
+     "tag": "Opened R2 at 21:40 on Tuesday"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Not a night guard",
+   "say": "Last query. Who opened any gate at night without being the night guard?",
+   "task": "Show the <code>name</code> of every keeper whose role is not 'night guard' and who has a gate event at 20:00 or later.",
+   "hint": "<code>SELECT DISTINCT keepers.name … WHERE gate_log.time &gt;= '20:00' AND keepers.role &lt;&gt; 'night guard'</code>",
+   "a": "SELECT DISTINCT keepers.name FROM gate_log JOIN keepers ON keepers.id = gate_log.keeper_id WHERE gate_log.time >= '20:00' AND keepers.role <> 'night guard';",
+   "win": "One name. Make the arrest.",
+   "fx": [
+    {
+     "p": 5,
+     "st": "prime",
+     "tag": "Only day keeper at a gate at night"
+    }
+   ]
+  }
+ ]
+}

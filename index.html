@@ -195,7 +195,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div id="pop" role="dialog" aria-label="Person details" hidden></div>
 <dialog id="dlg" aria-label="Step result"></dialog>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script id="data">window.GAME = {"CASE_FILES":["cases/01-bike.json","cases/02-ghost.json"],"SOON":[{"n":3,"title":"The swapped painting","place":"Kunsthaus","skill":"LIKE · text functions"},{"n":4,"title":"Alarm at the jeweller","place":"Bahnhofstrasse","skill":"Time windows · self-join"},{"n":5,"title":"The empty enclosure","place":"Zoo Zürich","skill":"CASE WHEN"},{"n":6,"title":"Lost on the lake","place":"Lake ferry","skill":"Dates · COALESCE"},{"n":7,"title":"Pickpockets on parade","place":"Street Parade","skill":"HAVING · nested subqueries"},{"n":8,"title":"The leaked exam","place":"ETH","skill":"WITH (CTEs)"},{"n":9,"title":"Bags at the Letten","place":"Letten river bath","skill":"UNION · EXCEPT"},{"n":10,"title":"The fastest liar","place":"Uetliberg trail race","skill":"Window functions"}],"RANKS":[[0,"Trainee"],[150,"Constable"],[500,"Detective"],[1100,"Inspector"],[1900,"Chief Inspector"],[2700,"Commissioner"]],"BADGES":[["first","First query","Run any query"],["oops","Errors are clues","Read your first error message"],["tinker","Tinkerer","Change an example and run it"],["explorer","Explorer","Query every table in a case"],["streak","Sharp eye","5 perfect solves in a row"],["clean","Clean stop","Every step of a stop at 3 stars"],["join3","Triple join","Join three tables in one query"],["ghost","Ghost hunter","Use LEFT JOIN with IS NULL"],["closed","Case closed","Close any case"],["nodoubt","No doubt","Arrest the culprit on the first try"],["two","Double act","Close two cases"]],"VOGEL":{"s":"#f0c4a0","h":"#b8452a","hs":"bob","c":"#111","g":1}};</script>
+<script id="data">window.GAME = {"CASE_FILES":["cases/01-bike.json","cases/02-ghost.json","cases/03-painting.json","cases/04-jeweller.json","cases/05-zoo.json","cases/06-ferry.json","cases/07-parade.json","cases/08-exam.json","cases/09-letten.json","cases/10-trail.json"],"SOON":[],"RANKS":[[0,"Trainee"],[200,"Constable"],[800,"Sergeant"],[1800,"Detective"],[3200,"Inspector"],[5000,"Chief Inspector"],[9200,"Commissioner"]],"BADGES":[["first","First query","Run any query"],["oops","Errors are clues","Read your first error message"],["tinker","Tinkerer","Change an example and run it"],["explorer","Explorer","Query every table in a case"],["streak","Sharp eye","5 perfect solves in a row"],["clean","Clean stop","Every step of a stop at 3 stars"],["join3","Triple join","Join three tables in one query"],["ghost","Ghost hunter","Use LEFT JOIN with IS NULL"],["closed","Case closed","Close any case"],["nodoubt","No doubt","Arrest the culprit on the first try"],["two","Double act","Close two cases"],["cte","Step by step","Use WITH in a query"],["sets","Set theory","Use UNION, EXCEPT or INTERSECT"],["window","Through the window","Use a window function (OVER)"],["all","Ten for ten","Close all ten cases"]],"VOGEL":{"s":"#f0c4a0","h":"#b8452a","hs":"bob","c":"#111","g":1}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
 <script>
 {
@@ -231,7 +231,7 @@ function compare(u, e, ordered) {
   if (!u.columns.length) return 'Your query returned no rows. Loosen a condition.';
   if (u.columns.length !== e.columns.length) return 'I need ' + e.columns.length + ' column' + (e.columns.length > 1 ? 's' : '') + ' (' + e.columns.join(', ') + '), you gave me ' + u.columns.length + '.';
   const map = e.columns.map(c => u.columns.map(bare).indexOf(bare(c)));
-  const rows = map.every(i => i >= 0) ? u.values.map(r => map.map(i => r[i])) : u.values;
+  const rows = map.every(i => i >= 0) && new Set(map).size === map.length ? u.values.map(r => map.map(i => r[i])) : u.values;
   const a = rows.map(key), b = e.values.map(key);
   if (a.length !== b.length) return 'I expected ' + b.length + ' row' + (b.length === 1 ? '' : 's') + ', you got ' + a.length + '. ' + (a.length > b.length ? 'Your filter lets too much through.' : 'Your filter is too strict.');
   if (ordered && a.join() === b.join()) return null;
@@ -478,7 +478,7 @@ function solvedDialog(stars, xp) {
 }
 
 // ---------- editor ----------
-const KW = /('(?:[^']|'')*'?)|\b(SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|IN|JOIN|LEFT|ON|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|AS|BETWEEN|COUNT|SUM|AVG|MIN|MAX|LIKE|IS|NULL)\b|\b(\d+(?:\.\d+)?)\b/gi;
+const KW = /('(?:[^']|'')*'?)|\b(SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|IN|JOIN|LEFT|ON|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|AS|BETWEEN|COUNT|SUM|AVG|MIN|MAX|LIKE|IS|NULL|CASE|WHEN|THEN|ELSE|END|WITH|UNION|ALL|EXCEPT|INTERSECT|OVER|PARTITION|RANK|ROW_NUMBER|LAG|LEAD|COALESCE|UPPER|LOWER|TRIM|SUBSTR|INSTR|LENGTH|ROUND|DATE|JULIANDAY|EXISTS)\b|\b(\d+(?:\.\d+)?)\b/gi;
 function hl() {
   const t = $('#q').value; let o = '', last = 0;
   t.replace(KW, (m, s, k, n, off) => { o += esc(t.slice(last, off)) + '<span class="' + (s ? 's' : k ? 'k' : 'n') + '">' + esc(m) + '</span>'; last = off + m.length; return m; });
@@ -546,6 +546,9 @@ function run() {
   if (seen.length === C().tables.length) award('explorer');
   if ((q.match(/\bjoin\b/gi) || []).length >= 2) award('join3');
   if (/\bleft\s+join\b/i.test(q) && /\bis\s+null\b/i.test(q)) award('ghost');
+  if (/\bwith\b[\s\S]*\bas\s*\(/i.test(q)) award('cte');
+  if (/\b(union|except|intersect)\b/i.test(q)) award('sets');
+  if (/\bover\s*\(/i.test(q)) award('window');
   if (k.view !== 'step') { logEv('run', {q: q, outcome: 'free', secs: secs()}); renderSchema(); save(); return; }
   if (s.kind === 'example') {
     if (q.replace(/\s+/g, ' ').trim() !== s.q.replace(/\s+/g, ' ').trim()) award('tinker');
@@ -568,6 +571,7 @@ function accuse(id) {
     const xp = k.wrong ? 50 : 100;
     addXP(xp); award('closed'); if (!k.wrong) award('nodoubt');
     if (CASES.filter(x => S.cs[x.id] && S.cs[x.id].caught).length >= 2) award('two');
+    if (CASES.every(x => S.cs[x.id] && S.cs[x.id].caught)) award('all');
     render();
     const st = caseStars(c, k), mx = caseMax(c), nextCase = CASES.find(x => !(S.cs[x.id] && S.cs[x.id].caught));
     dialog('<small>Case ' + c.n + ' closed · +' + xp + ' XP</small><h2>' + esc(c.lineup[id].n) + ' arrested</h2><div class="stars">' + starStr(Math.round(st / mx * 5), 5) + '</div>',

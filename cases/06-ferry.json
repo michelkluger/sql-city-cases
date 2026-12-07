@@ -1,0 +1,323 @@
+{
+ "id": "ferry",
+ "n": 6,
+ "title": "Lost on the lake",
+ "blurb": "A 1780 violin left on a lake ferry was handed to the wrong person. Learn dates, date arithmetic, NULL and COALESCE.",
+ "seed": "CREATE TABLE trips(id INTEGER PRIMARY KEY, date TEXT, departs TEXT, ferry TEXT, route TEXT);\nINSERT INTO trips VALUES\n(1,'2026-11-13','10:00','Albis','Bürkliplatz - Thalwil'),(2,'2026-11-13','14:30','Möwe','Bürkliplatz - Küsnacht'),\n(3,'2026-11-14','09:15','Uto','Bürkliplatz - Rapperswil'),(4,'2026-11-14','13:00','Albis','Rapperswil - Bürkliplatz'),\n(5,'2026-11-14','17:40','Möwe','Küsnacht - Bürkliplatz'),(6,'2026-11-15','11:00','Uto','Bürkliplatz - Thalwil'),\n(7,'2026-11-16','10:30','Albis','Thalwil - Bürkliplatz');\nCREATE TABLE crew(id INTEGER PRIMARY KEY, name TEXT, role TEXT);\nINSERT INTO crew VALUES (1,'Sandra Wyss','captain'),(2,'Theo Brunner','deckhand'),(3,'Ella Moser','lost-and-found clerk'),(4,'Jonas Amrein','deckhand'),(5,'Rafael Ochsner','ticket office');\nCREATE TABLE found_items(id INTEGER PRIMARY KEY, trip_id INTEGER, item TEXT, found_by INTEGER, found_on TEXT, note TEXT);\nINSERT INTO found_items VALUES\n(1,1,'umbrella',2,'2026-11-13','black'),(2,2,'scarf',4,'2026-11-13',NULL),(3,4,'violin case',2,'2026-11-14','old violin inside, label 1780'),\n(4,4,'glasses',4,'2026-11-14',NULL),(5,5,'backpack',2,'2026-11-14','laptop inside'),(6,6,'gloves',4,'2026-11-15',NULL),\n(7,7,'phone',2,'2026-11-16','cracked screen');\nCREATE TABLE claims(id INTEGER PRIMARY KEY, item_id INTEGER, claimant TEXT, claimed_on TEXT, phone TEXT, id_checked INTEGER, handled_by INTEGER);\nINSERT INTO claims VALUES\n(1,1,'Hugo Bär','2026-11-16','079 555 01 11',1,3),(2,3,'R. Brunner','2026-11-15',NULL,0,2),(3,5,'Sina Graf','2026-11-17','078 555 02 22',1,3),\n(4,2,'Paula Senn','2026-11-20',NULL,1,3),(5,7,'Ben Ott','2026-11-17','076 555 03 33',1,3);\nCREATE TABLE reports(id INTEGER PRIMARY KEY, reported_on TEXT, name TEXT, item_id INTEGER, phone TEXT);\nINSERT INTO reports VALUES (1,'2026-11-14','Hugo Bär',1,'079 555 01 11'),(2,'2026-11-15','Sina Graf',5,'078 555 02 22'),(3,'2026-11-16','Ilaria Conti',3,'079 555 04 44');",
+ "tables": [
+  "trips",
+  "found_items",
+  "claims",
+  "reports",
+  "crew"
+ ],
+ "culprit": "2",
+ "lineup": {
+  "1": {
+   "n": "Sandra Wyss",
+   "d": "51 · captain",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#c0c0c0",
+    "hs": "bob",
+    "c": "#0d2c54",
+    "cap": "#0d2c54"
+   }
+  },
+  "2": {
+   "n": "Theo Brunner",
+   "d": "36 · deckhand",
+   "av": {
+    "s": "#e2b48f",
+    "h": "#5a3a22",
+    "hs": "short",
+    "c": "#0d2c54",
+    "b": 1
+   }
+  },
+  "3": {
+   "n": "Ella Moser",
+   "d": "44 · lost-and-found clerk",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#8b4513",
+    "hs": "long",
+    "c": "#4a6572",
+    "g": 1
+   }
+  },
+  "4": {
+   "n": "Jonas Amrein",
+   "d": "24 · deckhand",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#d9a441",
+    "hs": "curly",
+    "c": "#0d2c54"
+   }
+  },
+  "5": {
+   "n": "Rafael Ochsner",
+   "d": "29 · ticket office",
+   "av": {
+    "s": "#a8714f",
+    "h": "#111",
+    "hs": "short",
+    "c": "#4a6572"
+   }
+  },
+  "6": {
+   "n": "Ilaria Conti",
+   "d": "31 · violinist",
+   "av": {
+    "s": "#efc19c",
+    "h": "#2a1b12",
+    "hs": "bun",
+    "c": "#7b1e3a"
+   }
+  }
+ },
+ "wrong": {
+  "1": "Sandra was at the wheel. She never handles lost property.",
+  "3": "Ella checks IDs. She did not hand over the violin.",
+  "4": "Jonas found glasses, a scarf and gloves, nothing more.",
+  "5": "Rafael never handled a claim.",
+  "6": "Ilaria is the owner. She is the victim here.",
+  "_": "Nothing ties them to the violin."
+ },
+ "ending": "Theo Brunner spotted the old violin when he found it, and the next day handed it to his brother on a claim with no ID and no phone number. The brothers had already offered it to a dealer in Basel. The violin was back with Ilaria Conti within a week.",
+ "chapters": [
+  {
+   "n": "Lost property",
+   "skill": {
+    "t": "Dates: date(), julianday()",
+    "c": "SELECT date(found_on, '+2 days'),\n  julianday(claimed_on) - julianday(found_on)\nFROM …;",
+    "r": "Store dates as 'YYYY-MM-DD'; they sort and compare correctly."
+   }
+  },
+  {
+   "n": "Missing values",
+   "skill": {
+    "t": "NULL · COALESCE · COUNT(column)",
+    "c": "SELECT COALESCE(phone, 'no phone'),\n  COUNT(*), COUNT(phone)\nFROM claims;",
+    "r": "COALESCE fills gaps; COUNT(column) skips NULLs."
+   }
+  },
+  {
+   "n": "Who handed it over?",
+   "skill": {
+    "t": "3-table JOIN + filter",
+    "c": "SELECT crew.name FROM claims\nJOIN crew ON crew.id = claims.handled_by\nWHERE crew.role <> 'lost-and-found clerk';",
+    "r": "Join to find who did what, then filter."
+   }
+  },
+  {
+   "n": "The real owner",
+   "skill": {
+    "t": "LEFT JOIN · || in LIKE",
+    "c": "WHERE claimant LIKE '%' || 'Brunner'",
+    "r": "|| glues text together, even inside a pattern."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Found on the 14th",
+   "say": "Case 6, the lake ferries. Ilaria Conti, a violinist, left her 1780 violin on a ferry. When she came to collect it, it was already gone.",
+   "q": "SELECT * FROM found_items WHERE found_on = '2026-11-14';",
+   "read": "Every item found on 14 November 2026.",
+   "explain": "Dates are stored as text in the form <code>'YYYY-MM-DD'</code>. In that form they sort and compare correctly, like times did.",
+   "win": "The violin case was found on the 14th, on the Albis from Rapperswil, by crew member 2.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "p": 6,
+     "st": "victim",
+     "tag": "Owner of the violin"
+    },
+    {
+     "e": "vio",
+     "x": "Violin case (label 1780) found 2026-11-14 on the Albis, by crew member 2.",
+     "k": "crime",
+     "l": "The violin"
+    },
+    {
+     "t": "2026-11-14",
+     "x": "Violin found on the Albis"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Two days of finds",
+   "say": "What turned up on the 13th and 14th?",
+   "task": "Show <code>item</code> and <code>found_on</code> of everything found from 2026-11-13 to 2026-11-14.",
+   "hint": "<code>WHERE found_on BETWEEN '2026-11-13' AND '2026-11-14'</code>",
+   "a": "SELECT item, found_on FROM found_items WHERE found_on BETWEEN '2026-11-13' AND '2026-11-14';",
+   "win": "Five items in two days. A busy weekend."
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Release dates",
+   "say": "House rule: items are held for at least 2 days before anyone may claim them.",
+   "task": "Show each <code>item</code>, its <code>found_on</code> date and the earliest allowed release date, 2 days later.",
+   "learn": "<code>date(found_on, '+2 days')</code> moves a date. '-1 month' and '+1 year' work too.",
+   "hint": "<code>SELECT item, found_on, date(found_on, '+2 days') FROM found_items;</code>",
+   "a": "SELECT item, found_on, date(found_on, '+2 days') FROM found_items;",
+   "win": "The violin could not leave before the 16th."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Days waiting",
+   "say": "How long did each item wait before it was claimed?",
+   "task": "Show <code>item</code>, <code>found_on</code>, <code>claimed_on</code> and the number of days between the two, for every claim.",
+   "learn": "<code>julianday(date)</code> turns a date into a day number. Subtract two of them to get the days between.",
+   "hint": "<code>julianday(claims.claimed_on) - julianday(found_items.found_on)</code>, with claims joined to found_items.",
+   "a": "SELECT found_items.item, found_items.found_on, claims.claimed_on, julianday(claims.claimed_on) - julianday(found_items.found_on) FROM claims JOIN found_items ON found_items.id = claims.item_id;",
+   "win": "The violin left after 1 day. The rule says 2.",
+   "fx": [
+    {
+     "t": "2026-11-15",
+     "x": "Violin handed to \"R. Brunner\", 1 day after it was found",
+     "k": "crime"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Missing phone numbers",
+   "say": "Some claims have empty fields.",
+   "q": "SELECT claimant, COALESCE(phone, 'no phone') AS phone FROM claims;",
+   "read": "Each claimant with their phone, or \"no phone\" where it is missing.",
+   "explain": "An empty field is <code>NULL</code>. <code>COALESCE(a, b)</code> returns the first value that is not NULL.",
+   "win": "R. Brunner and Paula Senn left no number."
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Notes on items",
+   "say": "Same trick on the notes.",
+   "task": "Show every <code>item</code> and its <code>note</code>, with '(no note)' where the note is missing.",
+   "hint": "<code>COALESCE(note, '(no note)')</code>",
+   "a": "SELECT item, COALESCE(note, '(no note)') FROM found_items;",
+   "win": "Only the violin note mentions a value."
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Counting gaps",
+   "say": "How many claims do we have, and how many with a phone?",
+   "task": "Show the number of claims and the number of claims with a phone, in one row.",
+   "learn": "<code>COUNT(*)</code> counts rows. <code>COUNT(phone)</code> counts only rows where phone is not NULL.",
+   "hint": "<code>SELECT COUNT(*), COUNT(phone) FROM claims;</code>",
+   "a": "SELECT COUNT(*), COUNT(phone) FROM claims;",
+   "win": "Five claims, three phone numbers."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Too fast, no ID",
+   "say": "Find claims that broke both rules: released in under 2 days and no ID check.",
+   "task": "Show <code>claimant</code>, <code>item</code> and the days waited for claims with fewer than 2 days and <code>id_checked</code> = 0.",
+   "hint": "Your days query plus <code>WHERE julianday(…) - julianday(…) &lt; 2 AND claims.id_checked = 0</code>.",
+   "a": "SELECT claims.claimant, found_items.item, julianday(claims.claimed_on) - julianday(found_items.found_on) FROM claims JOIN found_items ON found_items.id = claims.item_id WHERE julianday(claims.claimed_on) - julianday(found_items.found_on) < 2 AND claims.id_checked = 0;",
+   "win": "Only one: R. Brunner, the violin, 1 day, no ID, no phone.",
+   "fx": [
+    {
+     "e": "claim",
+     "x": "Violin claimed by \"R. Brunner\" after 1 day, no ID check, no phone number.",
+     "k": "crime",
+     "l": "Bad claim"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Who handed things over",
+   "say": "Every claim records which crew member handed the item over.",
+   "q": "SELECT claims.claimant, found_items.item, crew.name AS handed_over_by\nFROM claims\nJOIN found_items ON found_items.id = claims.item_id\nJOIN crew ON crew.id = claims.handled_by;",
+   "read": "Each claim with its item and the crew member who handed it over.",
+   "explain": "Two JOINs from one table: claims points to an item and to a crew member.",
+   "win": "Ella hands things over, as clerk. And one deckhand."
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Claims per crew member",
+   "say": "Count them.",
+   "task": "Show each crew <code>name</code> and the number of claims they handled.",
+   "hint": "<code>FROM claims JOIN crew ON crew.id = claims.handled_by GROUP BY crew.name</code>",
+   "a": "SELECT crew.name, COUNT(*) FROM claims JOIN crew ON crew.id = claims.handled_by GROUP BY crew.name;",
+   "win": "Ella 4, Theo 1."
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Not their job",
+   "say": "Only the clerk may hand over lost property.",
+   "task": "Show crew <code>name</code>, <code>claimant</code> and <code>item</code> for every claim handled by someone whose role is not 'lost-and-found clerk'.",
+   "hint": "Three tables again, plus <code>WHERE crew.role &lt;&gt; 'lost-and-found clerk'</code>.",
+   "a": "SELECT crew.name, claims.claimant, found_items.item FROM claims JOIN found_items ON found_items.id = claims.item_id JOIN crew ON crew.id = claims.handled_by WHERE crew.role <> 'lost-and-found clerk';",
+   "win": "Theo Brunner, a deckhand, handed the violin to R. Brunner. Same surname.",
+   "fx": [
+    {
+     "p": 2,
+     "st": "suspect",
+     "tag": "Found the violin, then handed it over himself"
+    },
+    {
+     "p": 3,
+     "st": "cleared",
+     "tag": "Checks IDs on every claim"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "Reports and claims",
+   "say": "Owners report losses. Put each report next to the claim on that item, if any.",
+   "q": "SELECT reports.name AS reported_by, reports.reported_on,\n  COALESCE(claims.claimant, '(nobody yet)') AS claimed_by\nFROM reports\nLEFT JOIN claims ON claims.item_id = reports.item_id;",
+   "read": "Each loss report with whoever claimed that item, or \"(nobody yet)\".",
+   "explain": "<code>LEFT JOIN</code> from case 2 keeps every report. COALESCE fills in the gaps.",
+   "win": "Ilaria reported the violin on the 16th. It was already gone, to R. Brunner."
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Wrong hands",
+   "say": "Where does the claimant differ from the person who reported the loss?",
+   "task": "Show the report <code>name</code> and the <code>claimant</code> wherever they differ for the same item.",
+   "hint": "<code>FROM reports JOIN claims ON claims.item_id = reports.item_id WHERE reports.name &lt;&gt; claims.claimant</code>",
+   "a": "SELECT reports.name, claims.claimant FROM reports JOIN claims ON claims.item_id = reports.item_id WHERE reports.name <> claims.claimant;",
+   "win": "Only the violin went to the wrong person."
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Family business",
+   "say": "Last query. Which crew member shares a surname with the claimant they served?",
+   "task": "Show the crew <code>name</code> where the claimant ends with that crew member's surname.",
+   "learn": "<code>||</code> glues text together. <code>'%' || 'Brunner'</code> becomes the pattern <code>'%Brunner'</code>. The surname is everything after the space: <code>SUBSTR(name, INSTR(name, ' ') + 1)</code>.",
+   "hint": "<code>FROM crew JOIN claims ON claims.handled_by = crew.id WHERE claims.claimant LIKE '%' || SUBSTR(crew.name, INSTR(crew.name, ' ') + 1)</code>",
+   "a": "SELECT crew.name FROM crew JOIN claims ON claims.handled_by = crew.id WHERE claims.claimant LIKE '%' || SUBSTR(crew.name, INSTR(crew.name, ' ') + 1);",
+   "win": "One name. Make the arrest.",
+   "fx": [
+    {
+     "p": 2,
+     "st": "prime",
+     "tag": "Gave the violin to \"R. Brunner\""
+    }
+   ]
+  }
+ ]
+}

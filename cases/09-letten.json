@@ -1,0 +1,386 @@
+{
+ "id": "letten",
+ "n": 9,
+ "title": "Bags at the Letten",
+ "blurb": "Lockers were emptied at the Letten river bath, and the thief swam away. Learn UNION, EXCEPT and INTERSECT.",
+ "seed": "CREATE TABLE north_gate(time TEXT, name TEXT);\nINSERT INTO north_gate VALUES ('17:05','Mara Lienhard'),('17:20','Joel Studer'),('17:40','Rina Okafor'),('18:02','Cedric Hug'),('18:20','Tara Wyler');\nCREATE TABLE south_gate(time TEXT, name TEXT);\nINSERT INTO south_gate VALUES ('17:10','Vera Blum'),('17:30','Nils Baum'),('17:55','Joel Studer'),('18:05','Pius Amstutz');\nCREATE TABLE exits(time TEXT, name TEXT);\nINSERT INTO exits VALUES ('18:55','Mara Lienhard'),('19:10','Vera Blum'),('19:20','Rina Okafor'),('19:30','Tara Wyler'),('19:40','Joel Studer');\nCREATE TABLE lockers(locker INTEGER, name TEXT);\nINSERT INTO lockers VALUES (12,'Mara Lienhard'),(15,'Vera Blum'),(18,'Joel Studer'),(20,'Nils Baum'),(22,'Rina Okafor'),(24,'Tara Wyler');\nCREATE TABLE kiosk(time TEXT, name TEXT, item TEXT);\nINSERT INTO kiosk VALUES ('17:45','Rina Okafor','ice tea'),('17:58','Cedric Hug','dry bag'),('18:00','Nils Baum','dry bag'),('18:30','Vera Blum','dry bag'),('18:40','Joel Studer','fries');\nCREATE TABLE thefts(locker INTEGER, reported TEXT, item TEXT);\nINSERT INTO thefts VALUES (12,'18:50','phone'),(15,'19:05','wallet'),(18,'19:35','watch');",
+ "tables": [
+  "north_gate",
+  "south_gate",
+  "exits",
+  "lockers",
+  "kiosk",
+  "thefts"
+ ],
+ "culprit": "6",
+ "lineup": {
+  "1": {
+   "n": "Mara Lienhard",
+   "d": "31 · swimmer",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#7a3b1e",
+    "hs": "long",
+    "c": "#00acc1"
+   }
+  },
+  "2": {
+   "n": "Joel Studer",
+   "d": "27 · swimmer",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#2b2b2b",
+    "hs": "short",
+    "c": "#ff7043"
+   }
+  },
+  "3": {
+   "n": "Rina Okafor",
+   "d": "29 · swimmer",
+   "av": {
+    "s": "#8d5a3b",
+    "h": "#111",
+    "hs": "curly",
+    "c": "#fdd835"
+   }
+  },
+  "4": {
+   "n": "Pius Amstutz",
+   "d": "45 · swimmer",
+   "av": {
+    "s": "#efc19c",
+    "h": "#9a9a9a",
+    "hs": "bald",
+    "c": "#5c6bc0",
+    "b": 1
+   }
+  },
+  "5": {
+   "n": "Vera Blum",
+   "d": "52 · swimmer",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#d8c08a",
+    "hs": "bob",
+    "c": "#ec407a",
+    "g": 1
+   }
+  },
+  "6": {
+   "n": "Cedric Hug",
+   "d": "24 · swimmer",
+   "av": {
+    "s": "#e2b48f",
+    "h": "#4a2f1a",
+    "hs": "short",
+    "c": "#e53935"
+   }
+  },
+  "7": {
+   "n": "Nils Baum",
+   "d": "36 · swimmer",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#c47d2c",
+    "hs": "curly",
+    "c": "#26a69a",
+    "b": 1
+   }
+  },
+  "8": {
+   "n": "Tara Wyler",
+   "d": "19 · swimmer",
+   "av": {
+    "s": "#a8714f",
+    "h": "#2a1b12",
+    "hs": "bun",
+    "c": "#7e57c2"
+   }
+  }
+ },
+ "wrong": {
+  "1": "Mara's own locker was emptied. She is a victim.",
+  "2": "Joel's watch was stolen. He walked out at 19:40.",
+  "3": "Rina never bought a dry bag and left through the gate.",
+  "4": "Pius never bought a dry bag. He swam home with nothing.",
+  "5": "Vera's wallet was stolen, and she walked out at 19:10.",
+  "7": "Nils swam home with his own things from locker 20.",
+  "8": "Tara left through the gate at 19:30 and bought nothing.",
+  "_": "Nothing ties them to the lockers."
+ },
+ "ending": "Cedric Hug came in at 18:02 with no locker, bought a dry bag, emptied lockers 12, 15 and 18 with a bent key while their owners were swimming, and floated off down the Limmat. Police caught him climbing out at the Wipkingerbrücke with the loot in the bag.",
+ "chapters": [
+  {
+   "n": "Who came in?",
+   "skill": {
+    "t": "UNION · UNION ALL",
+    "c": "SELECT name FROM north_gate\nUNION\nSELECT name FROM south_gate;",
+    "r": "Stack results. UNION drops duplicates, UNION ALL keeps them."
+   }
+  },
+  {
+   "n": "Who never left?",
+   "skill": {
+    "t": "EXCEPT",
+    "c": "SELECT name FROM north_gate\nUNION SELECT name FROM south_gate\nEXCEPT SELECT name FROM exits;",
+    "r": "Rows of the first query that the second does not have."
+   }
+  },
+  {
+   "n": "Dry bags",
+   "skill": {
+    "t": "INTERSECT",
+    "c": "SELECT name FROM kiosk WHERE item = 'dry bag'\nINTERSECT\nSELECT name FROM lockers;",
+    "r": "Rows that both queries return."
+   }
+  },
+  {
+   "n": "Close in",
+   "skill": {
+    "t": "Chained set operations",
+    "c": "SELECT name FROM kiosk WHERE item = 'dry bag'\nEXCEPT SELECT name FROM exits\nEXCEPT SELECT name FROM lockers;",
+    "r": "Set operations run left to right."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Everyone who came in",
+   "say": "Case 9, the Letten river bath. Three lockers were emptied on Saturday evening. The bath has two gates, each with its own list.",
+   "q": "SELECT name FROM north_gate\nUNION\nSELECT name FROM south_gate;",
+   "read": "All names from the north gate list, plus all names from the south gate list, each name once.",
+   "explain": "<code>UNION</code> stacks two results on top of each other and removes duplicate rows. Both queries must return the same number of columns.",
+   "win": "Eight different swimmers came in. They are in your line-up.",
+   "fx": [
+    {
+     "reveal": 1
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Which gate?",
+   "say": "Keep every entry and add the gate.",
+   "task": "Show every <code>name</code> with a second column 'north' or 'south', one row per entry, duplicates kept.",
+   "learn": "<code>UNION ALL</code> keeps duplicates. A fixed text like <code>'north' AS gate</code> adds a label column.",
+   "hint": "<code>SELECT name, 'north' FROM north_gate UNION ALL SELECT name, 'south' FROM south_gate;</code>",
+   "a": "SELECT name, 'north' FROM north_gate UNION ALL SELECT name, 'south' FROM south_gate;",
+   "win": "Nine entries for eight people. Someone came in twice."
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Came in twice",
+   "say": "Count entries per person across both gates.",
+   "task": "Show each <code>name</code> with more than one entry, and the number of entries.",
+   "hint": "<code>SELECT name, COUNT(*) FROM (SELECT name FROM north_gate UNION ALL SELECT name FROM south_gate) GROUP BY name HAVING COUNT(*) &gt; 1;</code>",
+   "a": "SELECT name, COUNT(*) FROM (SELECT name FROM north_gate UNION ALL SELECT name FROM south_gate) GROUP BY name HAVING COUNT(*) > 1;",
+   "win": "Joel. He swam down the river and walked back in through the south gate, which is normal at the Letten."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Early arrivals, in order",
+   "say": "One list of all entries before 18:00, in time order.",
+   "task": "Show <code>time</code>, <code>name</code> and the gate label of every entry before 18:00, oldest first.",
+   "learn": "Each part of a UNION has its own WHERE. A single <code>ORDER BY</code> at the very end sorts the combined result.",
+   "hint": "<code>SELECT time, name, 'north' FROM north_gate WHERE time &lt; '18:00' UNION ALL SELECT time, name, 'south' FROM south_gate WHERE time &lt; '18:00' ORDER BY time;</code>",
+   "a": "SELECT time, name, 'north' FROM north_gate WHERE time < '18:00' UNION ALL SELECT time, name, 'south' FROM south_gate WHERE time < '18:00' ORDER BY time;",
+   "ordered": 1,
+   "win": "Six entries before six. The thief came later, as thieves do."
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Never walked out",
+   "say": "Who came in but never went out through a gate?",
+   "q": "SELECT name FROM north_gate\nUNION\nSELECT name FROM south_gate\nEXCEPT\nSELECT name FROM exits;",
+   "read": "Everyone who came in, minus everyone who went out.",
+   "explain": "<code>EXCEPT</code> keeps the rows of the first part that the second part does not have. Set operations run left to right.",
+   "win": "Cedric, Nils and Pius left by the river, as many do at the Letten.",
+   "fx": [
+    {
+     "p": 6,
+     "tag": "Never exited through a gate"
+    },
+    {
+     "p": 7,
+     "tag": "Never exited through a gate"
+    },
+    {
+     "p": 4,
+     "tag": "Never exited through a gate"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Locker holders who swam off",
+   "say": "Same idea with lockers.",
+   "task": "Show every locker holder <code>name</code> who never went out through a gate.",
+   "hint": "<code>SELECT name FROM lockers EXCEPT SELECT name FROM exits;</code>",
+   "a": "SELECT name FROM lockers EXCEPT SELECT name FROM exits;",
+   "win": "Only Nils. He swam off with his things in a dry bag."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "No locker at all",
+   "say": "Who came in without renting a locker?",
+   "task": "Show the <code>name</code> of every visitor (either gate) who has no locker.",
+   "hint": "Both gates with UNION, then <code>EXCEPT SELECT name FROM lockers</code>.",
+   "a": "SELECT name FROM north_gate UNION SELECT name FROM south_gate EXCEPT SELECT name FROM lockers;",
+   "win": "Cedric and Pius. Nothing to put in a locker, or nothing to lose.",
+   "fx": [
+    {
+     "p": 6,
+     "tag": "No locker"
+    },
+    {
+     "p": 4,
+     "tag": "No locker"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Dry bags and lockers",
+   "say": "The kiosk sells dry bags: waterproof bags you can swim with. Perfect for loot.",
+   "q": "SELECT name FROM kiosk WHERE item = 'dry bag'\nINTERSECT\nSELECT name FROM lockers;",
+   "read": "Names that are both dry-bag buyers and locker holders.",
+   "explain": "<code>INTERSECT</code> keeps only the rows that both parts return.",
+   "win": "Nils and Vera bought dry bags and have lockers. Cedric bought one and has none.",
+   "fx": [
+    {
+     "e": "bag",
+     "x": "Dry bags sold to Cedric (17:58), Nils (18:00) and Vera (18:30).",
+     "l": "Dry bags"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Dry bag, no exit",
+   "say": "Who bought a dry bag and never walked out?",
+   "task": "Show the <code>name</code> of dry-bag buyers who never went out through a gate.",
+   "hint": "<code>SELECT name FROM kiosk WHERE item = 'dry bag' EXCEPT SELECT name FROM exits;</code>",
+   "a": "SELECT name FROM kiosk WHERE item = 'dry bag' EXCEPT SELECT name FROM exits;",
+   "win": "Cedric and Nils. Vera walked out at 19:10.",
+   "fx": [
+    {
+     "p": 5,
+     "st": "cleared",
+     "tag": "Walked out at 19:10"
+    },
+    {
+     "p": 3,
+     "st": "cleared",
+     "tag": "Walked out, no dry bag"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "The victims",
+   "say": "Back to joins for a moment: whose lockers were emptied?",
+   "task": "Show <code>name</code>, <code>locker</code> and stolen <code>item</code> for every theft.",
+   "hint": "<code>FROM thefts JOIN lockers ON lockers.locker = thefts.locker</code>",
+   "a": "SELECT lockers.name, thefts.locker, thefts.item FROM thefts JOIN lockers ON lockers.locker = thefts.locker;",
+   "win": "Mara, Vera and Joel were robbed.",
+   "fx": [
+    {
+     "p": 1,
+     "st": "victim",
+     "tag": "Locker 12: phone"
+    },
+    {
+     "p": 5,
+     "st": "victim",
+     "tag": "Locker 15: wallet"
+    },
+    {
+     "p": 2,
+     "st": "victim",
+     "tag": "Locker 18: watch"
+    },
+    {
+     "e": "lock",
+     "x": "Lockers 12, 15 and 18 emptied. Reported between 18:50 and 19:35.",
+     "k": "crime",
+     "l": "Emptied lockers"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "Evening timeline",
+   "say": "Merge three lists into one timeline for the hour before the first report.",
+   "q": "SELECT time, name, 'north gate' AS place FROM north_gate WHERE time BETWEEN '18:00' AND '18:50'\nUNION ALL\nSELECT time, name, 'south gate' FROM south_gate WHERE time BETWEEN '18:00' AND '18:50'\nUNION ALL\nSELECT time, name, 'kiosk' FROM kiosk WHERE time BETWEEN '18:00' AND '18:50'\nORDER BY time;",
+   "read": "All entries and kiosk purchases between 18:00 and 18:50, as one list in time order.",
+   "explain": "UNION ALL can stack as many parts as you like.",
+   "win": "Cedric walked in at 18:02, four minutes after buying a dry bag outside.",
+   "fx": [
+    {
+     "t": "17:58",
+     "x": "Cedric Hug buys a dry bag"
+    },
+    {
+     "t": "18:02",
+     "x": "Cedric Hug enters, north gate"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Bought nothing",
+   "say": "Who came in and never visited the kiosk?",
+   "task": "Show the <code>name</code> of every visitor (either gate) who bought nothing at the kiosk.",
+   "hint": "Both gates with UNION, then <code>EXCEPT SELECT name FROM kiosk</code>.",
+   "a": "SELECT name FROM north_gate UNION SELECT name FROM south_gate EXCEPT SELECT name FROM kiosk;",
+   "win": "Mara, Tara and Pius.",
+   "fx": [
+    {
+     "p": 4,
+     "st": "cleared",
+     "tag": "No dry bag"
+    },
+    {
+     "p": 8,
+     "st": "cleared",
+     "tag": "Walked out, bought nothing"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Bag, river, no locker",
+   "say": "Last query. Dry bag, never walked out, and no locker of their own.",
+   "task": "Show the <code>name</code> of the dry-bag buyer who never went out through a gate and has no locker.",
+   "hint": "<code>SELECT name FROM kiosk WHERE item = 'dry bag' EXCEPT SELECT name FROM exits EXCEPT SELECT name FROM lockers;</code>",
+   "a": "SELECT name FROM kiosk WHERE item = 'dry bag' EXCEPT SELECT name FROM exits EXCEPT SELECT name FROM lockers;",
+   "win": "One name. Make the arrest.",
+   "fx": [
+    {
+     "p": 6,
+     "st": "prime",
+     "tag": "Dry bag, no locker, left by the river"
+    },
+    {
+     "p": 7,
+     "st": "cleared",
+     "tag": "Had his own locker"
+    }
+   ]
+  }
+ ]
+}

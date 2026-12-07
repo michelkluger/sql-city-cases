@@ -1,0 +1,330 @@
+{
+ "id": "parade",
+ "n": 7,
+ "title": "Pickpockets on parade",
+ "blurb": "Twelve phones and wallets vanished during the Street Parade. Learn subqueries inside FROM, HAVING and SELECT.",
+ "seed": "CREATE TABLE spots(id INTEGER PRIMARY KEY, name TEXT);\nINSERT INTO spots VALUES (1,'Utoquai'),(2,'Bellevue'),(3,'Bürkliplatz'),(4,'Quaibrücke'),(5,'Mythenquai');\nCREATE TABLE reports(id INTEGER PRIMARY KEY, time TEXT, spot_id INTEGER, item TEXT, victim TEXT);\nINSERT INTO reports VALUES\n(1,'15:02',2,'phone','A. Huber'),(2,'15:10',4,'wallet','B. Lenz'),(3,'15:18',2,'phone','C. Roth'),(4,'15:25',1,'phone','D. Kunz'),\n(5,'15:31',2,'wallet','E. Moser'),(6,'15:40',4,'phone','F. Graf'),(7,'15:44',3,'phone','G. Senn'),(8,'15:52',2,'phone','H. Bühler'),\n(9,'16:05',4,'wallet','I. Weber'),(10,'16:12',1,'phone','J. Steiner'),(11,'16:20',3,'wallet','K. Hug'),(12,'16:31',5,'phone','L. Frick');\nCREATE TABLE devices(id TEXT PRIMARY KEY, owner TEXT);\nINSERT INTO devices VALUES ('D1','Maya Hofer'),('D2','Luis Pereira'),('D3','Erik Vogt'),('D4','Nico Kägi'),('D5','Selina Brun'),('D6','Tom Ritter');\nCREATE TABLE pings(id INTEGER PRIMARY KEY, time TEXT, spot_id INTEGER, device TEXT);\nINSERT INTO pings VALUES\n(1,'15:02',2,'D4'),(2,'15:10',4,'D4'),(3,'15:18',2,'D4'),(4,'15:31',2,'D4'),(5,'15:40',4,'D4'),(6,'15:52',2,'D4'),(7,'16:05',4,'D4'),\n(8,'15:25',1,'D2'),(9,'16:12',1,'D2'),(10,'15:02',2,'D1'),(11,'15:52',2,'D1'),(12,'15:05',2,'D3'),(13,'15:35',3,'D3'),\n(14,'16:31',5,'D5'),(15,'15:20',1,'D6'),(16,'16:40',2,'D4'),(17,'14:50',2,'D1');",
+ "tables": [
+  "spots",
+  "reports",
+  "pings",
+  "devices"
+ ],
+ "culprit": "4",
+ "lineup": {
+  "1": {
+   "n": "Maya Hofer",
+   "d": "34 · food stand",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#c47d2c",
+    "hs": "bun",
+    "c": "#ff7043"
+   }
+  },
+  "2": {
+   "n": "Luis Pereira",
+   "d": "28 · drinks stand",
+   "av": {
+    "s": "#c98e66",
+    "h": "#111",
+    "hs": "curly",
+    "c": "#26a69a",
+    "b": 1
+   }
+  },
+  "3": {
+   "n": "Erik Vogt",
+   "d": "41 · paramedic",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#d9a441",
+    "hs": "short",
+    "c": "#c62828"
+   }
+  },
+  "4": {
+   "n": "Nico Kägi",
+   "d": "26 · raver",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#5a3a22",
+    "hs": "cap",
+    "c": "#7e57c2",
+    "cap": "#212121"
+   }
+  },
+  "5": {
+   "n": "Selina Brun",
+   "d": "23 · raver",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#e91e63",
+    "hs": "long",
+    "c": "#00bcd4"
+   }
+  },
+  "6": {
+   "n": "Tom Ritter",
+   "d": "37 · security",
+   "av": {
+    "s": "#a8714f",
+    "h": "#111",
+    "hs": "short",
+    "c": "#263238",
+    "b": 1
+   }
+  }
+ },
+ "wrong": {
+  "1": "Maya runs a food stand at Bellevue. Her phone sat there all day.",
+  "2": "Luis's phone matched only two thefts, both at his Utoquai drinks stand.",
+  "3": "Erik's phone never matched a theft.",
+  "5": "Selina matched one theft, at the very end, at Mythenquai.",
+  "6": "Tom's phone never matched a theft.",
+  "_": "Their phone does not match the thefts."
+ },
+ "ending": "Nico Kägi worked the crowd at Bellevue and Quaibrücke for an hour, lifting phones and wallets while the trucks rolled by. His own phone gave him away: it pinged at seven of the twelve thefts. Police found nine phones in his backpack.",
+ "chapters": [
+  {
+   "n": "Hot spots",
+   "skill": {
+    "t": "GROUP BY + HAVING recap",
+    "c": "SELECT spot_id, COUNT(*) FROM reports\nWHERE time < '16:00'\nGROUP BY spot_id HAVING COUNT(*) > 1;",
+    "r": "WHERE filters rows before grouping, HAVING after."
+   }
+  },
+  {
+   "n": "Above average",
+   "skill": {
+    "t": "Subquery in FROM and HAVING",
+    "c": "… HAVING COUNT(*) > (\n  SELECT AVG(n) FROM (\n    SELECT COUNT(*) AS n FROM reports GROUP BY spot_id));",
+    "r": "A query in FROM acts as a temporary table."
+   }
+  },
+  {
+   "n": "Phones near thefts",
+   "skill": {
+    "t": "JOIN on two columns",
+    "c": "FROM reports JOIN pings\n  ON pings.spot_id = reports.spot_id\n AND pings.time = reports.time",
+    "r": "Match rows only when several columns agree."
+   }
+  },
+  {
+   "n": "Close in",
+   "skill": {
+    "t": "Subquery in SELECT",
+    "c": "SELECT owner,\n  (SELECT COUNT(*) FROM pings\n   WHERE pings.device = devices.id)\nFROM devices;",
+    "r": "A subquery can compute one value per row."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Thefts per spot",
+   "say": "Case 7, Street Parade. Twelve phones and wallets were stolen along the lake in one afternoon. Find where it happened.",
+   "q": "SELECT spots.name, COUNT(*) AS thefts\nFROM reports\nJOIN spots ON spots.id = reports.spot_id\nGROUP BY spots.name;",
+   "read": "For each spot, its name and how many thefts were reported there.",
+   "explain": "A JOIN and a GROUP BY, which you know well by now.",
+   "win": "Bellevue 4, Quaibrücke 3. The phone owners near the route are in your line-up.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "e": "hot",
+     "x": "12 thefts. Bellevue 4, Quaibrücke 3, Utoquai 2, Bürkliplatz 2, Mythenquai 1.",
+     "k": "crime",
+     "l": "Thefts"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "What was taken",
+   "say": "Phones or wallets?",
+   "task": "Show each <code>item</code> type and how many were stolen.",
+   "hint": "<code>SELECT item, COUNT(*) FROM reports GROUP BY item;</code>",
+   "a": "SELECT item, COUNT(*) FROM reports GROUP BY item;",
+   "win": "Eight phones, four wallets."
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Busy spots",
+   "say": "Which spot ids had at least three thefts?",
+   "task": "Show each <code>spot_id</code> and its number of thefts, only spots with 3 or more.",
+   "hint": "<code>GROUP BY spot_id HAVING COUNT(*) &gt;= 3</code>",
+   "a": "SELECT spot_id, COUNT(*) FROM reports GROUP BY spot_id HAVING COUNT(*) >= 3;",
+   "win": "Spots 2 and 4: Bellevue and Quaibrücke."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "The first hour",
+   "say": "The parade hit Bellevue first. Look before 16:00 only.",
+   "task": "Show each <code>spot_id</code> with its number of thefts before 16:00, only spots with more than 1.",
+   "learn": "<code>WHERE</code> filters rows before grouping. <code>HAVING</code> filters the groups after. One query can use both.",
+   "hint": "<code>WHERE time &lt; '16:00' GROUP BY spot_id HAVING COUNT(*) &gt; 1</code>",
+   "a": "SELECT spot_id, COUNT(*) FROM reports WHERE time < '16:00' GROUP BY spot_id HAVING COUNT(*) > 1;",
+   "win": "Bellevue 4, Quaibrücke 2 in the first hour."
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Average per spot",
+   "say": "Is 4 a lot? Compare with the average spot.",
+   "q": "SELECT AVG(thefts) FROM (\n  SELECT COUNT(*) AS thefts FROM reports GROUP BY spot_id\n);",
+   "read": "Count thefts per spot, then average those counts.",
+   "explain": "The query in brackets runs first and its result acts like a temporary table. The outer query then averages its <code>thefts</code> column.",
+   "win": "2.4 thefts per spot on average."
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "The worst spot",
+   "say": "Same trick: the highest count.",
+   "task": "Show the largest number of thefts at any single spot, using a subquery in FROM.",
+   "hint": "Swap <code>AVG</code> for <code>MAX</code>.",
+   "a": "SELECT MAX(thefts) FROM (SELECT COUNT(*) AS thefts FROM reports GROUP BY spot_id);",
+   "win": "Four, at Bellevue."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Above average",
+   "say": "Let the database decide what \"a lot\" means.",
+   "task": "Show each <code>spot_id</code> and its thefts, only spots with more thefts than the average spot.",
+   "learn": "A subquery that returns one number can sit right inside <code>HAVING</code>: <code>HAVING COUNT(*) &gt; (SELECT …)</code>.",
+   "hint": "<code>GROUP BY spot_id HAVING COUNT(*) &gt; (SELECT AVG(thefts) FROM (SELECT COUNT(*) AS thefts FROM reports GROUP BY spot_id))</code>",
+   "a": "SELECT spot_id, COUNT(*) FROM reports GROUP BY spot_id HAVING COUNT(*) > (SELECT AVG(thefts) FROM (SELECT COUNT(*) AS thefts FROM reports GROUP BY spot_id));",
+   "win": "Bellevue and Quaibrücke. That is where our thief worked."
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Phones at the scene",
+   "say": "The phone network logged which phones were near each spot, minute by minute.",
+   "q": "SELECT reports.time, reports.spot_id, pings.device\nFROM reports\nJOIN pings ON pings.spot_id = reports.spot_id\n         AND pings.time = reports.time;",
+   "read": "Each theft with every phone that was at the same spot in the same minute.",
+   "explain": "<code>ON</code> can check several columns with <code>AND</code>. Here a ping only matches when both the spot and the minute agree.",
+   "win": "One device shows up again and again."
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Matches per device",
+   "say": "Count how many thefts each device was present for.",
+   "task": "Show each <code>device</code> and how many thefts it matched.",
+   "hint": "Example query, then <code>GROUP BY pings.device</code>.",
+   "a": "SELECT pings.device, COUNT(*) FROM reports JOIN pings ON pings.spot_id = reports.spot_id AND pings.time = reports.time GROUP BY pings.device;",
+   "win": "D4: seven matches. Nobody else has more than two."
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Above the average device",
+   "say": "Combine the two tricks: matches per device, kept only above the average.",
+   "task": "Show each <code>device</code> and its matches, only devices with more matches than the average matching device.",
+   "hint": "<code>HAVING COUNT(*) &gt; (SELECT AVG(n) FROM (SELECT COUNT(*) AS n FROM reports JOIN pings ON … GROUP BY pings.device))</code>",
+   "a": "SELECT pings.device, COUNT(*) FROM reports JOIN pings ON pings.spot_id = reports.spot_id AND pings.time = reports.time GROUP BY pings.device HAVING COUNT(*) > (SELECT AVG(n) FROM (SELECT COUNT(*) AS n FROM reports JOIN pings ON pings.spot_id = reports.spot_id AND pings.time = reports.time GROUP BY pings.device));",
+   "win": "Only D4.",
+   "fx": [
+    {
+     "e": "d4",
+     "x": "Phone D4 was at the scene of 7 of the 12 thefts.",
+     "k": "crime",
+     "l": "Phone D4"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Owners of the matches",
+   "say": "Whose phones are these?",
+   "task": "Show the <code>owner</code> and number of matches for every device that matched more than 1 theft.",
+   "hint": "Add <code>JOIN devices ON devices.id = pings.device</code>, group by owner, <code>HAVING COUNT(*) &gt; 1</code>.",
+   "a": "SELECT devices.owner, COUNT(*) FROM reports JOIN pings ON pings.spot_id = reports.spot_id AND pings.time = reports.time JOIN devices ON devices.id = pings.device GROUP BY devices.owner HAVING COUNT(*) > 1;",
+   "win": "Nico Kägi 7. Maya and Luis 2 each, near their own stands.",
+   "fx": [
+    {
+     "p": 4,
+     "st": "suspect",
+     "tag": "Phone D4: 7 matches"
+    },
+    {
+     "p": 1,
+     "tag": "2 matches, near her food stand"
+    },
+    {
+     "p": 2,
+     "tag": "2 matches, near his drinks stand"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "Pings per owner",
+   "say": "A subquery can also sit in SELECT and compute one number per row.",
+   "q": "SELECT owner,\n  (SELECT COUNT(*) FROM pings WHERE pings.device = devices.id) AS pings\nFROM devices;",
+   "read": "Each owner with the number of pings their phone made.",
+   "explain": "For every row of devices, the inner query runs once and counts that device's pings. It refers to the outer row through <code>devices.id</code>.",
+   "win": "Nico's phone pinged 8 times in two hours."
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Who hung around Bellevue?",
+   "say": "Same pattern, Bellevue only.",
+   "task": "Show each <code>owner</code> and how many of their pings were at <code>spot_id</code> 2.",
+   "hint": "Add <code>AND pings.spot_id = 2</code> inside the subquery.",
+   "a": "SELECT owner, (SELECT COUNT(*) FROM pings WHERE pings.device = devices.id AND pings.spot_id = 2) FROM devices;",
+   "win": "Nico 5 times at Bellevue. He worked that spot.",
+   "fx": [
+    {
+     "p": 3,
+     "st": "cleared",
+     "tag": "No match with any theft"
+    },
+    {
+     "p": 6,
+     "st": "cleared",
+     "tag": "No match with any theft"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "The top match",
+   "say": "Last query. Which owner's phone matched the most thefts?",
+   "task": "Show the <code>owner</code> of the device with the most theft matches.",
+   "learn": "<code>WHERE id = (SELECT … ORDER BY COUNT(*) DESC LIMIT 1)</code> compares with a single value picked by a subquery.",
+   "hint": "<code>SELECT owner FROM devices WHERE id = (SELECT pings.device FROM reports JOIN pings ON … GROUP BY pings.device ORDER BY COUNT(*) DESC LIMIT 1)</code>",
+   "a": "SELECT owner FROM devices WHERE id = (SELECT pings.device FROM reports JOIN pings ON pings.spot_id = reports.spot_id AND pings.time = reports.time GROUP BY pings.device ORDER BY COUNT(*) DESC LIMIT 1);",
+   "win": "One name. Make the arrest.",
+   "fx": [
+    {
+     "p": 4,
+     "st": "prime",
+     "tag": "Most matches by far"
+    },
+    {
+     "p": 1,
+     "st": "cleared",
+     "tag": "Stayed at her stand"
+    },
+    {
+     "p": 2,
+     "st": "cleared",
+     "tag": "Stayed at his stand"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,377 @@
+{
+ "id": "trail",
+ "n": 10,
+ "title": "The fastest liar",
+ "blurb": "The Uetliberg trail race has a new record, and the race director does not believe it. Learn window functions: RANK, PARTITION BY and LAG.",
+ "seed": "CREATE TABLE runners(id INTEGER PRIMARY KEY, name TEXT, cat TEXT);\nINSERT INTO runners VALUES (1,'Nadia Frei','W'),(2,'Sven Haller','M'),(3,'Raphael Zubler','M'),(4,'Lina Bachmann','W'),(5,'Matteo Rossi','M'),(6,'Petra Vogt','W'),(7,'Kai Lehmann','M');\nCREATE TABLE checkpoints(id INTEGER PRIMARY KEY, name TEXT, km REAL);\nINSERT INTO checkpoints VALUES (1,'Triemli',2.0),(2,'Ringlikon',4.5),(3,'Uetliberg',7.0),(4,'Felsenegg (finish)',10.0);\nCREATE TABLE splits(runner_id INTEGER, cp INTEGER, minute INTEGER);\nINSERT INTO splits VALUES\n(1,1,9),(1,2,22),(1,3,41),(1,4,55),(2,1,10),(2,2,23),(2,3,33),(2,4,52),(3,1,10),(3,2,24),(3,3,44),(3,4,59),\n(4,1,11),(4,2,25),(4,3,46),(4,4,62),(5,1,9),(5,2,23),(5,3,45),(5,4,58),(6,1,12),(6,2,27),(6,3,50),(6,4,66),(7,1,11),(7,2,26),(7,3,50),(7,4,65);\nCREATE TABLE trains(line TEXT, from_stop TEXT, dep INTEGER, to_stop TEXT, arr INTEGER);\nINSERT INTO trains VALUES ('S10','Ringlikon',4,'Uetliberg',11),('S10','Ringlikon',24,'Uetliberg',31),('S10','Ringlikon',44,'Uetliberg',51);",
+ "tables": [
+  "runners",
+  "checkpoints",
+  "splits",
+  "trains"
+ ],
+ "culprit": "3",
+ "lineup": {
+  "1": {
+   "n": "Ruth Lüscher",
+   "d": "61 · race director",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#bdbdbd",
+    "hs": "bob",
+    "c": "#0277bd",
+    "g": 1
+   }
+  },
+  "2": {
+   "n": "Nadia Frei",
+   "d": "30 · runner",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#c47d2c",
+    "hs": "long",
+    "c": "#e91e63"
+   }
+  },
+  "3": {
+   "n": "Sven Haller",
+   "d": "34 · runner",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#e0c068",
+    "hs": "short",
+    "c": "#ff9800"
+   }
+  },
+  "4": {
+   "n": "Raphael Zubler",
+   "d": "41 · runner",
+   "av": {
+    "s": "#c98e66",
+    "h": "#2b2b2b",
+    "hs": "short",
+    "c": "#3949ab",
+    "b": 1
+   }
+  },
+  "5": {
+   "n": "Lina Bachmann",
+   "d": "26 · runner",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#4a2f1a",
+    "hs": "bun",
+    "c": "#00897b"
+   }
+  },
+  "6": {
+   "n": "Matteo Rossi",
+   "d": "29 · runner",
+   "av": {
+    "s": "#e2b48f",
+    "h": "#111",
+    "hs": "curly",
+    "c": "#c62828"
+   }
+  },
+  "7": {
+   "n": "Petra Vogt",
+   "d": "47 · runner",
+   "av": {
+    "s": "#efc19c",
+    "h": "#7a3b1e",
+    "hs": "bob",
+    "c": "#6a1b9a"
+   }
+  },
+  "8": {
+   "n": "Kai Lehmann",
+   "d": "22 · runner",
+   "av": {
+    "s": "#a8714f",
+    "h": "#111",
+    "hs": "cap",
+    "c": "#43a047",
+    "cap": "#212121"
+   }
+  }
+ },
+ "wrong": {
+  "1": "Ruth reported the cheat. She was at the finish line all morning.",
+  "2": "Nadia ran every segment at a steady pace. Her win is clean.",
+  "4": "Raphael could have caught the train, but he needed 20 minutes for the climb. He ran it.",
+  "5": "Lina reached Ringlikon after the train had left.",
+  "6": "Matteo could have caught the train, but his climb took 22 minutes.",
+  "7": "Petra was nowhere near a train.",
+  "8": "Kai was nowhere near a train.",
+  "_": "Their splits are honest."
+ },
+ "ending": "Sven Haller reached Ringlikon at minute 23, hopped on the S10 at minute 24 and stepped off at Uetliberg seven minutes later, fresh as a daisy. The train camera confirmed it. His record is struck and the prize goes to Matteo Rossi.",
+ "chapters": [
+  {
+   "n": "The results",
+   "skill": {
+    "t": "RANK() OVER",
+    "c": "SELECT name, minute,\n  RANK() OVER (PARTITION BY cat ORDER BY minute)\nFROM …;",
+    "r": "Number rows by an order, without grouping them away."
+   }
+  },
+  {
+   "n": "Segment by segment",
+   "skill": {
+    "t": "LAG",
+    "c": "SELECT cp, minute,\n  minute - LAG(minute) OVER (ORDER BY cp)\nFROM splits WHERE runner_id = 2;",
+    "r": "LAG reads a value from the row before."
+   }
+  },
+  {
+   "n": "Pace",
+   "skill": {
+    "t": "AVG() OVER",
+    "c": "SELECT name, seg, AVG(seg) OVER ()\nFROM segs WHERE cp = 3;",
+    "r": "An aggregate next to every row, rows kept."
+   }
+  },
+  {
+   "n": "The train",
+   "skill": {
+    "t": "Window in a CTE + JOIN",
+    "c": "WITH segs AS (… LAG(minute) OVER (…) AS prev …)\nSELECT … FROM segs JOIN trains ON segs.prev <= trains.dep …;",
+    "r": "Compute with windows first, then join and filter."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "The finish",
+   "say": "Final case, the Uetliberg trail race. Sven Haller won in record time and the race director, Ruth Lüscher, smells a rat. Times are in race minutes.",
+   "q": "SELECT runners.name, splits.minute,\n  RANK() OVER (ORDER BY splits.minute) AS place\nFROM splits\nJOIN runners ON runners.id = splits.runner_id\nWHERE splits.cp = 4;",
+   "read": "The finish time of every runner, with their place.",
+   "explain": "<code>RANK() OVER (ORDER BY …)</code> is a <b>window function</b>: it numbers rows by an order, but keeps every row. GROUP BY would squash them.",
+   "win": "Sven 52 minutes, then Nadia and Matteo.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "p": 1,
+     "st": "victim",
+     "tag": "Race director, reported the cheat"
+    },
+    {
+     "p": 3,
+     "st": "suspect",
+     "tag": "Won in record time, 52 min"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "At Uetliberg",
+   "say": "Same ranking at checkpoint 3.",
+   "task": "Show <code>name</code>, <code>minute</code> and the place of every runner at checkpoint 3.",
+   "hint": "Change <code>cp = 4</code> to <code>cp = 3</code>.",
+   "a": "SELECT runners.name, splits.minute, RANK() OVER (ORDER BY splits.minute) FROM splits JOIN runners ON runners.id = splits.runner_id WHERE splits.cp = 3;",
+   "win": "Sven was 8 minutes ahead at Uetliberg. Petra and Kai tie for 6th, so RANK skips 7."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Per category",
+   "say": "Prizes go to the best woman and the best man.",
+   "task": "Show <code>name</code>, <code>cat</code>, finish <code>minute</code> and the place within the category.",
+   "learn": "<code>OVER (PARTITION BY cat ORDER BY minute)</code> restarts the ranking for each category, like GROUP BY for windows.",
+   "hint": "<code>RANK() OVER (PARTITION BY runners.cat ORDER BY splits.minute)</code>",
+   "a": "SELECT runners.name, runners.cat, splits.minute, RANK() OVER (PARTITION BY runners.cat ORDER BY splits.minute) FROM splits JOIN runners ON runners.id = splits.runner_id WHERE splits.cp = 4;",
+   "win": "Nadia wins the women, Sven the men."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Only the winners",
+   "say": "Just the category winners.",
+   "task": "Show <code>name</code> and <code>cat</code> of runners ranked 1 in their category at the finish.",
+   "learn": "A window function cannot go in WHERE. Wrap the query in a subquery, name the rank with AS, and filter outside.",
+   "hint": "<code>SELECT name, cat FROM (SELECT runners.name, runners.cat, RANK() OVER (…) AS r FROM …) WHERE r = 1;</code>",
+   "a": "SELECT name, cat FROM (SELECT runners.name, runners.cat, RANK() OVER (PARTITION BY runners.cat ORDER BY splits.minute) AS r FROM splits JOIN runners ON runners.id = splits.runner_id WHERE splits.cp = 4) WHERE r = 1;",
+   "win": "Nadia and Sven, 1000 francs each.",
+   "fx": [
+    {
+     "p": 2,
+     "tag": "Won the women, 55 min"
+    },
+    {
+     "e": "prize",
+     "x": "Category winners: Nadia Frei (55 min) and Sven Haller (52 min, course record).",
+     "l": "Winners"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Sven's segments",
+   "say": "A record means nothing. Look at each segment.",
+   "q": "SELECT cp, minute,\n  minute - LAG(minute) OVER (ORDER BY cp) AS seg\nFROM splits\nWHERE runner_id = 2;",
+   "read": "Sven's time at each checkpoint, and the minutes since the checkpoint before.",
+   "explain": "<code>LAG(minute)</code> reads <code>minute</code> from the previous row in the window order. The first row has no previous row, so it gets NULL.",
+   "win": "10, 13, 10, 19. A ten-minute segment from Ringlikon to Uetliberg?"
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Nadia's segments",
+   "say": "Compare with the women's winner, and fix that NULL.",
+   "task": "Show <code>cp</code> and segment minutes for Nadia (runner 1). The first segment counts from the start (minute 0).",
+   "learn": "<code>COALESCE(a, b)</code> gives b when a is NULL. You met it on the ferry.",
+   "hint": "<code>COALESCE(minute - LAG(minute) OVER (ORDER BY cp), minute)</code>",
+   "a": "SELECT cp, COALESCE(minute - LAG(minute) OVER (ORDER BY cp), minute) FROM splits WHERE runner_id = 1;",
+   "win": "9, 13, 19, 14. Nadia needed 19 minutes for the climb."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "The climb, for everyone",
+   "say": "Segment to checkpoint 3 for every runner.",
+   "task": "Show <code>name</code> and the minutes from checkpoint 2 to checkpoint 3 for every runner.",
+   "learn": "<code>PARTITION BY runner_id</code> keeps LAG inside each runner. Filter cp = 3 outside, or LAG would have no previous row.",
+   "hint": "<code>SELECT name, seg FROM (SELECT runners.name, splits.cp, splits.minute - LAG(splits.minute) OVER (PARTITION BY splits.runner_id ORDER BY splits.cp) AS seg FROM splits JOIN runners …) WHERE cp = 3;</code>",
+   "a": "SELECT name, seg FROM (SELECT runners.name, splits.cp, splits.minute - LAG(splits.minute) OVER (PARTITION BY splits.runner_id ORDER BY splits.cp) AS seg FROM splits JOIN runners ON runners.id = splits.runner_id) WHERE cp = 3;",
+   "win": "Everyone needed 19 to 24 minutes. Sven needed 10.",
+   "fx": [
+    {
+     "e": "climb",
+     "x": "Ringlikon → Uetliberg: Sven 10 min, everyone else 19–24 min.",
+     "k": "crime",
+     "l": "The climb"
+    },
+    {
+     "p": 3,
+     "tag": "Climbed in 10 min"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Against the average",
+   "say": "How far off is ten minutes?",
+   "q": "WITH segs AS (\n  SELECT runners.name, splits.cp,\n    splits.minute - LAG(splits.minute) OVER (PARTITION BY splits.runner_id ORDER BY splits.cp) AS seg\n  FROM splits JOIN runners ON runners.id = splits.runner_id\n)\nSELECT name, seg, AVG(seg) OVER () AS avg_seg\nFROM segs WHERE cp = 3;",
+   "read": "Each climb time, next to the average climb time.",
+   "explain": "<code>AVG(seg) OVER ()</code> is the average of all rows, written next to every row. Window functions run after WHERE, so it averages only checkpoint 3.",
+   "win": "The average is just under 20 minutes. Sven halved it."
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Minutes off the average",
+   "say": "Put a number on it.",
+   "task": "Show <code>name</code> and each climb time minus the average climb time.",
+   "hint": "<code>SELECT name, seg - AVG(seg) OVER () FROM segs WHERE cp = 3;</code> with the same WITH.",
+   "a": "WITH segs AS (SELECT runners.name, splits.cp, splits.minute - LAG(splits.minute) OVER (PARTITION BY splits.runner_id ORDER BY splits.cp) AS seg FROM splits JOIN runners ON runners.id = splits.runner_id) SELECT name, seg - AVG(seg) OVER () FROM segs WHERE cp = 3;",
+   "win": "Sven: almost 10 minutes faster than average. Nobody else is more than one minute faster."
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Pace per kilometre",
+   "say": "Maybe that segment is short? Use the distances.",
+   "task": "Show <code>name</code> and pace in minutes per km on the climb (segment minutes ÷ segment km), rounded to 2 decimals.",
+   "learn": "You can run LAG on two columns in the same query: one for minutes, one for km from <code>checkpoints</code>.",
+   "hint": "In the WITH, add <code>JOIN checkpoints ON checkpoints.id = splits.cp</code> and <code>checkpoints.km - LAG(checkpoints.km) OVER (…) AS dist</code>. Then <code>ROUND(seg / dist, 2)</code>.",
+   "a": "WITH segs AS (SELECT runners.name, splits.cp, splits.minute - LAG(splits.minute) OVER (PARTITION BY splits.runner_id ORDER BY splits.cp) AS seg, checkpoints.km - LAG(checkpoints.km) OVER (PARTITION BY splits.runner_id ORDER BY splits.cp) AS dist FROM splits JOIN runners ON runners.id = splits.runner_id JOIN checkpoints ON checkpoints.id = splits.cp) SELECT name, ROUND(seg / dist, 2) FROM segs WHERE cp = 3;",
+   "win": "Sven climbed at 4 min/km, uphill, faster than anyone ran on the flat.",
+   "fx": [
+    {
+     "e": "pace",
+     "x": "Sven climbed 2.5 km uphill at 4.0 min/km. The others: 7.6–9.6.",
+     "l": "Pace"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "The S10",
+   "say": "The Uetliberg train stops at Ringlikon and climbs to Uetliberg. Ruth converted its timetable to race minutes.",
+   "q": "SELECT * FROM trains;",
+   "read": "Every train from Ringlikon to Uetliberg during the race.",
+   "explain": "Nothing new here. The next queries join this table to the splits.",
+   "win": "Trains left Ringlikon at minutes 4, 24 and 44. The ride takes 7 minutes.",
+   "fx": [
+    {
+     "t": "min 24",
+     "x": "S10 leaves Ringlikon",
+     "k": "crime"
+    },
+    {
+     "t": "min 31",
+     "x": "S10 arrives at Uetliberg"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Who could have taken it?",
+   "say": "Who was at Ringlikon before a train left and reached Uetliberg after it arrived?",
+   "task": "Show <code>name</code> and train <code>dep</code> for every runner who passed checkpoint 2 by the departure and checkpoint 3 after the arrival.",
+   "learn": "Join <code>splits</code> twice with two aliases, one per checkpoint.",
+   "hint": "<code>FROM trains JOIN splits a ON a.cp = 2 AND a.minute &lt;= trains.dep JOIN splits b ON b.runner_id = a.runner_id AND b.cp = 3 AND b.minute &gt;= trains.arr JOIN runners ON runners.id = a.runner_id</code>",
+   "a": "SELECT runners.name, trains.dep FROM trains JOIN splits a ON a.cp = 2 AND a.minute <= trains.dep JOIN splits b ON b.runner_id = a.runner_id AND b.cp = 3 AND b.minute >= trains.arr JOIN runners ON runners.id = a.runner_id;",
+   "win": "Four runners could have caught the minute-24 train. Being able to is not proof.",
+   "fx": [
+    {
+     "p": 5,
+     "st": "cleared",
+     "tag": "Missed every train"
+    },
+    {
+     "p": 7,
+     "st": "cleared",
+     "tag": "Missed every train"
+    },
+    {
+     "p": 8,
+     "st": "cleared",
+     "tag": "Missed every train"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Train and a fast climb",
+   "say": "Last query of the last case. Who could have taken the train <b>and</b> climbed in under 15 minutes?",
+   "task": "Using LAG in a CTE, show the <code>name</code> of every runner whose segment to checkpoint 3 fits around a train and took under 15 minutes.",
+   "hint": "<code>WITH segs AS (SELECT runner_id, cp, minute, LAG(minute) OVER (PARTITION BY runner_id ORDER BY cp) AS prev FROM splits) SELECT runners.name FROM segs JOIN trains ON segs.prev &lt;= trains.dep AND segs.minute &gt;= trains.arr JOIN runners ON runners.id = segs.runner_id WHERE segs.cp = 3 AND segs.minute - segs.prev &lt; 15;</code>",
+   "a": "WITH segs AS (SELECT runner_id, cp, minute, LAG(minute) OVER (PARTITION BY runner_id ORDER BY cp) AS prev FROM splits) SELECT runners.name FROM segs JOIN trains ON segs.prev <= trains.dep AND segs.minute >= trains.arr JOIN runners ON runners.id = segs.runner_id WHERE segs.cp = 3 AND segs.minute - segs.prev < 15;",
+   "win": "One name. Make the arrest.",
+   "fx": [
+    {
+     "p": 3,
+     "st": "prime",
+     "tag": "Train fits, climb impossible"
+    },
+    {
+     "p": 2,
+     "st": "cleared",
+     "tag": "Honest 19-minute climb"
+    },
+    {
+     "p": 4,
+     "st": "cleared",
+     "tag": "Honest 20-minute climb"
+    },
+    {
+     "p": 6,
+     "st": "cleared",
+     "tag": "Honest 22-minute climb"
+    }
+   ]
+  }
+ ]
+}

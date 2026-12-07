@@ -1,0 +1,382 @@
+{
+ "id": "painting",
+ "n": 3,
+ "title": "The swapped painting",
+ "blurb": "A masterpiece at the Kunsthaus is suddenly a fake. Learn LIKE and text functions: UPPER, LOWER, TRIM, SUBSTR, INSTR.",
+ "seed": "CREATE TABLE artworks(id INTEGER PRIMARY KEY, code TEXT, title TEXT, artist TEXT, room INTEGER, value_chf INTEGER);\nINSERT INTO artworks VALUES\n(1,'KH-1907-0412','Morning on the Limmat','Anna Wehrli',4,850000),(2,'KH-1911-0033','Lake in Winter','Otto Rüegg',4,120000),\n(3,'KH-1923-0518','Portrait of a Weaver','Clara Moser',2,300000),(4,'KH-1931-0201','Morning Market','Paul Wyss',3,90000),\n(5,'KH-1948-0777','Red Roofs','Wilma Frick',2,60000),(6,'KH-1956-0099','Night Train','Hugo Senn',5,210000),\n(7,'KH-1902-0150','Garden at Rigi','Anna Wehrli',3,400000),(8,'KH-1964-0420','Blue Hour','Lea Kunz',5,75000);\nCREATE TABLE labels(id INTEGER PRIMARY KEY, artwork_id INTEGER, text TEXT, hung_on TEXT, badge TEXT);\nINSERT INTO labels VALUES\n(1,1,'Morning on the Limat','Tue','B-17'),(2,2,'Lake in Winter','earlier','B-03'),(3,3,'Portrait of a Weaver','earlier','B-03'),\n(4,4,'Morning Market','earlier','B-05'),(5,5,'Red Roofs','earlier','B-05'),(6,6,'Night Train','earlier','B-03'),\n(7,7,'Garden at Rigi','earlier','B-05'),(8,8,'Blue Hour','earlier','B-05');\nCREATE TABLE staff(id INTEGER PRIMARY KEY, name TEXT, role TEXT, badge TEXT, email TEXT);\nINSERT INTO staff VALUES\n(1,'Severin Huber','restoration assistant','B-17','s.huber@museum.zh'),(2,'Sevda Kaya','guard','B-09','s.kaya@museum.zh'),\n(3,'Ruth Odermatt','chief restorer','B-03','r.odermatt@museum.zh'),(4,'Felix Brändli','guard','B-11','f.braendli@museum.zh'),\n(5,'Mona Keller','curator','B-05','m.keller@museum.zh'),(6,'Ivo Rossi','technician','B-14','i.rossi@museum.zh');\nCREATE TABLE night_log(id INTEGER PRIMARY KEY, day TEXT, time TEXT, name TEXT, room INTEGER);\nINSERT INTO night_log VALUES\n(1,'Mon','19:10','Ruth Odermatt',4),(2,'Mon','20:05',' severin huber',4),(3,'Mon','21:30','Felix Brändli',2),\n(4,'Tue','18:50','SEVERIN HUBER',4),(5,'Tue','19:40','ruth odermatt ',3),(6,'Tue','22:15','Severin Huber ',4),\n(7,'Wed','19:05','Ivo Rossi',5),(8,'Wed','20:20','severin huber',4),(9,'Wed','21:00','Mona Keller',4);\nCREATE TABLE messages(id INTEGER PRIMARY KEY, day TEXT, sender TEXT, recipient TEXT, subject TEXT);\nINSERT INTO messages VALUES\n(1,'Mon','info@galerie-nord.example','m.keller@museum.zh','Loan request: Blue Hour'),\n(2,'Mon','sevi77@mailbox.example','buyer@artdeal.example','the limmat piece'),\n(3,'Tue','buyer@artdeal.example','sevi77@mailbox.example','RE: the Limmat piece, price agreed'),\n(4,'Tue','r.odermatt@museum.zh','s.huber@museum.zh','Varnish order for Monday'),\n(5,'Wed','press@zeitung.example','m.keller@museum.zh','Interview about Wehrli'),\n(6,'Wed','buyer@artdeal.example','sevi77@mailbox.example','Pickup Friday');\nCREATE TABLE restorations(id INTEGER PRIMARY KEY, artwork_id INTEGER, staff_id INTEGER, day TEXT, note TEXT);\nINSERT INTO restorations VALUES (1,1,3,'Mon','surface cleaning'),(2,1,1,'Tue','frame removed for varnish'),(3,7,3,'Wed','condition check'),(4,3,1,'Mon','dusting');",
+ "tables": [
+  "artworks",
+  "labels",
+  "staff",
+  "night_log",
+  "messages",
+  "restorations"
+ ],
+ "culprit": "1",
+ "lineup": {
+  "1": {
+   "n": "Severin Huber",
+   "d": "32 · restoration assistant",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#6b4a2b",
+    "hs": "short",
+    "c": "#3c6e71",
+    "g": 1
+   }
+  },
+  "2": {
+   "n": "Sevda Kaya",
+   "d": "38 · guard",
+   "av": {
+    "s": "#a8714f",
+    "h": "#1d1410",
+    "hs": "bun",
+    "c": "#22304a"
+   }
+  },
+  "3": {
+   "n": "Ruth Odermatt",
+   "d": "58 · chief restorer",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#bdbdbd",
+    "hs": "bob",
+    "c": "#7a4f9a",
+    "g": 1
+   }
+  },
+  "4": {
+   "n": "Felix Brändli",
+   "d": "45 · guard",
+   "av": {
+    "s": "#e2b48f",
+    "h": "#3a2a1a",
+    "hs": "short",
+    "c": "#22304a",
+    "b": 1
+   }
+  },
+  "5": {
+   "n": "Mona Keller",
+   "d": "49 · curator",
+   "av": {
+    "s": "#efc19c",
+    "h": "#a0522d",
+    "hs": "long",
+    "c": "#111"
+   }
+  },
+  "6": {
+   "n": "Ivo Rossi",
+   "d": "27 · technician",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#111",
+    "hs": "curly",
+    "c": "#e07a1f"
+   }
+  }
+ },
+ "wrong": {
+  "2": "Her badge is B-09. The fake label went up with B-17, and she never touched the painting.",
+  "3": "Ruth cleaned the painting on Monday. The fake label went up on Tuesday with badge B-17, not hers.",
+  "4": "Felix only patrolled room 2.",
+  "5": "Mona was in room 4 on Wednesday, after the label was already swapped.",
+  "6": "Ivo was never in room 4.",
+  "_": "Nothing ties them to room 4 on Tuesday."
+ },
+ "ending": "Severin Huber swapped the painting for a copy while its frame was off for varnishing on Tuesday, and hung a new label with a typo. He was selling the original as \"sevi77\". Police found it wrapped in a blanket in his car on Friday morning.",
+ "chapters": [
+  {
+   "n": "Search the catalogue",
+   "skill": {
+    "t": "LIKE with % and _",
+    "c": "SELECT * FROM artworks WHERE title LIKE '%Limmat%';\nSELECT code FROM artworks WHERE code LIKE 'KH-190_-%';",
+    "r": "% is any text, _ is exactly one character."
+   }
+  },
+  {
+   "n": "Read the labels",
+   "skill": {
+    "t": "UPPER · LENGTH · SUBSTR · <>",
+    "c": "SELECT title, SUBSTR(code, 4, 4) AS year\nFROM artworks WHERE title <> UPPER(title);",
+    "r": "Functions reshape text; <> means \"not equal\"."
+   }
+  },
+  {
+   "n": "The night log",
+   "skill": {
+    "t": "LOWER · TRIM in GROUP BY",
+    "c": "SELECT LOWER(TRIM(name)), COUNT(*)\nFROM night_log GROUP BY LOWER(TRIM(name));",
+    "r": "Clean messy text before you group it."
+   }
+  },
+  {
+   "n": "Follow the money",
+   "skill": {
+    "t": "INSTR · SUBSTR · LIKE in JOINs",
+    "c": "SELECT SUBSTR(sender, INSTR(sender, '@') + 1) AS domain\nFROM messages;",
+    "r": "INSTR finds a position; SUBSTR cuts from there."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Find the painting",
+   "say": "Case 3, Kunsthaus. The curator swears the \"Morning on the Limmat\" in room 4 is a fake since this week. Find it in the catalogue first.",
+   "q": "SELECT * FROM artworks WHERE title LIKE '%Limmat%';",
+   "read": "Give me every artwork whose title contains \"Limmat\" anywhere.",
+   "explain": "<code>LIKE</code> matches patterns. <code>%</code> stands for any text, even none. So <code>'%Limmat%'</code> means: Limmat somewhere in the title.",
+   "win": "Artwork 1, room 4, worth 850 000 francs. The staff are in your line-up.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "e": "art",
+     "x": "\"Morning on the Limmat\" by Anna Wehrli, room 4, 850 000 CHF. Suspected fake since this week.",
+     "k": "crime",
+     "l": "The painting"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Mornings",
+   "say": "The forger may have copied more than one morning scene. Which titles start with \"Morning\"?",
+   "task": "Show the <code>title</code> and <code>artist</code> of every artwork whose title starts with 'Morning'.",
+   "hint": "Put the % only at the end: <code>LIKE 'Morning%'</code>.",
+   "a": "SELECT title, artist FROM artworks WHERE title LIKE 'Morning%';",
+   "win": "Two mornings. Only the Limmat one is in room 4."
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Everything by Wehrli",
+   "say": "Which other works by the same painter do we hold?",
+   "task": "Show the <code>title</code> and <code>room</code> of every artwork whose <code>artist</code> ends with 'Wehrli'.",
+   "hint": "<code>LIKE '%Wehrli'</code>",
+   "a": "SELECT title, room FROM artworks WHERE artist LIKE '%Wehrli';",
+   "win": "Two Wehrlis. The Rigi garden in room 3 looks untouched."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Painted in the 1900s",
+   "say": "Catalogue codes hide the year: KH-1907-0412 was painted in 1907.",
+   "task": "Show <code>code</code> and <code>title</code> of every artwork painted from 1900 to 1909, using the code.",
+   "learn": "<code>_</code> matches exactly one character. <code>'KH-191_-%'</code> matches any code from 1910 to 1919.",
+   "hint": "<code>WHERE code LIKE 'KH-190_-%'</code>",
+   "a": "SELECT code, title FROM artworks WHERE code LIKE 'KH-190_-%';",
+   "win": "1902 and 1907, both by Wehrli."
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Functions on text",
+   "say": "Text functions reshape values inside the query.",
+   "q": "SELECT title, UPPER(artist), LENGTH(title) FROM artworks;",
+   "read": "Give me each title, the artist in capitals, and how many characters the title has.",
+   "explain": "<code>UPPER()</code> and <code>LOWER()</code> change case. <code>LENGTH()</code> counts characters. The table itself does not change.",
+   "win": "\"Morning on the Limmat\" has 21 characters. Remember that."
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "The year from the code",
+   "say": "Cut the year out of each catalogue code.",
+   "task": "Show every <code>title</code> and the 4-digit year from its <code>code</code>.",
+   "learn": "<code>SUBSTR(text, start, length)</code> cuts a piece out. In <code>KH-1907-0412</code> the year starts at position 4.",
+   "hint": "<code>SUBSTR(code, 4, 4)</code>",
+   "a": "SELECT title, SUBSTR(code, 4, 4) FROM artworks;",
+   "win": "Oldest: Garden at Rigi, 1902."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "The wrong label",
+   "say": "A forger brings a new wall label too. Compare each label with the catalogue title.",
+   "task": "Show the artwork <code>title</code>, the label <code>text</code>, <code>hung_on</code> and <code>badge</code> wherever the label text differs from the title.",
+   "learn": "<code>&lt;&gt;</code> means \"not equal\". Here you JOIN labels to artworks and keep rows where the two texts differ.",
+   "hint": "<code>FROM labels JOIN artworks ON artworks.id = labels.artwork_id WHERE labels.text &lt;&gt; artworks.title</code>",
+   "a": "SELECT artworks.title, labels.text, labels.hung_on, labels.badge FROM labels JOIN artworks ON artworks.id = labels.artwork_id WHERE labels.text <> artworks.title;",
+   "win": "\"Limat\" with one m. A new label went up on Tuesday with badge B-17.",
+   "fx": [
+    {
+     "e": "label",
+     "x": "Wall label reads \"Morning on the Limat\". Hung on Tuesday with badge B-17.",
+     "k": "crime",
+     "l": "Fake label"
+    },
+    {
+     "t": "Tue",
+     "x": "New label hung with badge B-17"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Prolific artists",
+   "say": "Quick check: which painters have more than one work here?",
+   "task": "Show each <code>artist</code> in capitals and their number of works, only artists with more than one.",
+   "hint": "<code>SELECT UPPER(artist), COUNT(*) FROM artworks GROUP BY artist HAVING COUNT(*) > 1;</code>",
+   "a": "SELECT UPPER(artist), COUNT(*) FROM artworks GROUP BY artist HAVING COUNT(*) > 1;",
+   "win": "Only Wehrli. The forger knew what was worth copying."
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Who was in at night?",
+   "say": "The guard writes the night log by hand. Count the visits per name.",
+   "q": "SELECT name, COUNT(*) FROM night_log GROUP BY name;",
+   "read": "For each name as written, how many night visits.",
+   "explain": "<code>GROUP BY</code> compares text exactly. Different capitals or a stray space make a separate group. Look at Severin.",
+   "win": "Severin appears four times, typed four different ways."
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Clean the names",
+   "say": "Clean the names first, then count.",
+   "task": "Show each cleaned name (lower case, no outer spaces) and its number of night visits.",
+   "learn": "<code>TRIM()</code> removes spaces at both ends. Combine: <code>LOWER(TRIM(name))</code>. Group by the same expression.",
+   "hint": "<code>SELECT LOWER(TRIM(name)), COUNT(*) FROM night_log GROUP BY LOWER(TRIM(name));</code>",
+   "a": "SELECT LOWER(TRIM(name)), COUNT(*) FROM night_log GROUP BY LOWER(TRIM(name));",
+   "win": "Severin Huber: four night visits. Nobody else comes close.",
+   "fx": [
+    {
+     "p": 1,
+     "tag": "4 night visits this week"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "Room 4 at night",
+   "say": "Only room 4 matters.",
+   "task": "Show each cleaned name and its number of night visits to <code>room</code> 4.",
+   "hint": "Add <code>WHERE room = 4</code> before the GROUP BY.",
+   "a": "SELECT LOWER(TRIM(name)), COUNT(*) FROM night_log WHERE room = 4 GROUP BY LOWER(TRIM(name));",
+   "win": "Severin four times, Ruth and Mona once each.",
+   "fx": [
+    {
+     "p": 3,
+     "tag": "Room 4 at night once (Mon)"
+    },
+    {
+     "p": 5,
+     "tag": "Room 4 at night once (Wed)"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Tuesday night",
+   "say": "The label changed on Tuesday. Who was in room 4 that night?",
+   "task": "Show <code>time</code> and the cleaned name of every night visit to room 4 on 'Tue'.",
+   "hint": "<code>WHERE room = 4 AND day = 'Tue'</code>, select <code>time, LOWER(TRIM(name))</code>.",
+   "a": "SELECT time, LOWER(TRIM(name)) FROM night_log WHERE room = 4 AND day = 'Tue';",
+   "win": "Only Severin, twice: 18:50 and 22:15.",
+   "fx": [
+    {
+     "t": "Tue",
+     "x": "Severin Huber in room 4 at 18:50 and 22:15"
+    },
+    {
+     "p": 1,
+     "st": "suspect",
+     "tag": "In room 4 on Tuesday night"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "Messages about the Limmat",
+   "say": "We got the museum mail server log. Search the subjects.",
+   "q": "SELECT day, sender, recipient, subject FROM messages WHERE subject LIKE '%limmat%';",
+   "read": "Give me every message whose subject mentions limmat.",
+   "explain": "In SQLite, <code>LIKE</code> ignores upper and lower case for plain letters. \"limmat\" also finds \"Limmat\".",
+   "win": "Someone called sevi77 is selling \"the Limmat piece\" to an art dealer.",
+   "fx": [
+    {
+     "e": "mail",
+     "x": "sevi77@mailbox.example sold \"the Limmat piece\" to buyer@artdeal.example. Price agreed on Tuesday.",
+     "k": "crime",
+     "l": "Dealer mail"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Everything sevi77 wrote",
+   "say": "All messages from or to that address.",
+   "task": "Show <code>day</code> and <code>subject</code> of every message where <code>sender</code> or <code>recipient</code> starts with 'sevi77'.",
+   "hint": "<code>WHERE sender LIKE 'sevi77%' OR recipient LIKE 'sevi77%'</code>",
+   "a": "SELECT day, subject FROM messages WHERE sender LIKE 'sevi77%' OR recipient LIKE 'sevi77%';",
+   "win": "Pickup on Friday. We have until then."
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Mail domains",
+   "say": "Which outside domains write to us?",
+   "task": "Show each different domain of <code>sender</code> (the part after the @).",
+   "learn": "<code>INSTR(text, '@')</code> gives the position of the @. <code>SUBSTR(text, start)</code> without a length cuts to the end.",
+   "hint": "<code>SELECT DISTINCT SUBSTR(sender, INSTR(sender, '@') + 1) FROM messages;</code>",
+   "a": "SELECT DISTINCT SUBSTR(sender, INSTR(sender, '@') + 1) FROM messages;",
+   "win": "mailbox.example is a free mail service. Anyone can hide there."
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Who is \"sevi\"?",
+   "say": "People build aliases from their names, and \"Sevi\" is a common nickname. Which staff names start with \"sev\"?",
+   "task": "Show the <code>name</code> and <code>badge</code> of staff whose first 3 letters, in lower case, are 'sev'.",
+   "hint": "<code>WHERE LOWER(SUBSTR(name, 1, 3)) = 'sev'</code>",
+   "a": "SELECT name, badge FROM staff WHERE LOWER(SUBSTR(name, 1, 3)) = 'sev';",
+   "win": "Severin Huber, badge B-17, and Sevda Kaya, badge B-09. The fake label went up with B-17.",
+   "fx": [
+    {
+     "p": 1,
+     "tag": "Badge B-17, could be \"sevi\""
+    },
+    {
+     "p": 2,
+     "st": "cleared",
+     "tag": "Badge B-09, not B-17"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Hands on the painting",
+   "say": "Last query. Who worked on the painting <b>and</b> hung its new label?",
+   "task": "Show the <code>name</code> of the staff member who restored artwork 1 and whose badge hung the label of artwork 1.",
+   "hint": "<code>FROM staff JOIN restorations ON restorations.staff_id = staff.id JOIN labels ON labels.badge = staff.badge WHERE restorations.artwork_id = 1 AND labels.artwork_id = 1</code>",
+   "a": "SELECT DISTINCT staff.name FROM staff JOIN restorations ON restorations.staff_id = staff.id JOIN labels ON labels.badge = staff.badge WHERE restorations.artwork_id = 1 AND labels.artwork_id = 1;",
+   "win": "One name. Make the arrest.",
+   "fx": [
+    {
+     "p": 1,
+     "st": "prime",
+     "tag": "Removed the frame on Tuesday"
+    },
+    {
+     "p": 3,
+     "st": "cleared",
+     "tag": "Worked Monday, other badge"
+    }
+   ]
+  }
+ ]
+}

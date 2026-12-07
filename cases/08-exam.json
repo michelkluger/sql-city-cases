@@ -1,0 +1,332 @@
+{
+ "id": "exam",
+ "n": 8,
+ "title": "The leaked exam",
+ "blurb": "Three ETH students aced a final they had failed to prepare for. Learn WITH (common table expressions) to build queries step by step.",
+ "seed": "CREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, grp TEXT);\nINSERT INTO students VALUES (1,'Aline Studer','A'),(2,'Ben Koch','B'),(3,'Chiara Pfister','B'),(4,'Dominik Huber','C'),(5,'Elena Marti','A'),\n(6,'Fabio Gerber','B'),(7,'Gina Lüthi','C'),(8,'Hannes Bolliger','B'),(9,'Ines Wenger','A'),(10,'Jan Ammann','C');\nCREATE TABLE scores(student_id INTEGER, exam TEXT, points INTEGER);\nINSERT INTO scores VALUES\n(1,'midterm',62),(1,'final',65),(2,'midterm',48),(2,'final',91),(3,'midterm',55),(3,'final',94),(4,'midterm',70),(4,'final',72),\n(5,'midterm',81),(5,'final',78),(6,'midterm',44),(6,'final',89),(7,'midterm',66),(7,'final',61),(8,'midterm',59),(8,'final',63),\n(9,'midterm',73),(9,'final',80),(10,'midterm',52),(10,'final',58);\nCREATE TABLE staff(username TEXT PRIMARY KEY, name TEXT, role TEXT, grp TEXT);\nINSERT INTO staff VALUES ('ukern','Ursula Kern','professor',NULL),('tbaer','Timo Baer','teaching assistant','B'),\n('limhof','Lea Imhof','teaching assistant','A'),('rdietrich','Ramon Dietrich','teaching assistant','C'),('sgut','Sabine Gut','secretary',NULL);\nCREATE TABLE prints(id INTEGER PRIMARY KEY, date TEXT, time TEXT, printer TEXT, username TEXT, file TEXT, pages INTEGER);\nINSERT INTO prints VALUES\n(1,'2026-11-23','10:12','HG-E-12','ukern','final_exam_v3.pdf',6),(2,'2026-11-23','10:30','HG-E-12','sgut','room_plan.pdf',1),\n(3,'2026-11-24','14:05','CAB-G-3','limhof','exercise_9.pdf',4),(4,'2026-11-25','09:40','HG-E-12','rdietrich','exercise_9_solutions.pdf',5),\n(5,'2026-11-26','23:10','HG-E-12','tbaer','final_exam_v3.pdf',6),(6,'2026-11-26','23:12','HG-E-12','tbaer','final_exam_v3.pdf',6),\n(7,'2026-11-27','08:15','CAB-G-3','sgut','exam_cover.pdf',1);\nCREATE TABLE access(id INTEGER PRIMARY KEY, date TEXT, time TEXT, username TEXT, file TEXT, action TEXT);\nINSERT INTO access VALUES\n(1,'2026-11-23','09:55','ukern','final_exam_v3.pdf','edit'),(2,'2026-11-24','16:20','limhof','final_exam_v3.pdf','view'),\n(3,'2026-11-26','22:58','tbaer','final_exam_v3.pdf','download'),(4,'2026-11-27','07:50','ukern','final_exam_v3.pdf','view'),\n(5,'2026-11-25','11:00','rdietrich','exercise_9_solutions.pdf','edit');",
+ "tables": [
+  "students",
+  "scores",
+  "staff",
+  "prints",
+  "access"
+ ],
+ "culprit": "2",
+ "lineup": {
+  "1": {
+   "n": "Ursula Kern",
+   "d": "57 · professor",
+   "av": {
+    "s": "#f5d5bb",
+    "h": "#9e9e9e",
+    "hs": "bob",
+    "c": "#37474f",
+    "g": 1
+   }
+  },
+  "2": {
+   "n": "Timo Baer",
+   "d": "27 · teaching assistant",
+   "av": {
+    "s": "#f1c7a5",
+    "h": "#4a2f1a",
+    "hs": "curly",
+    "c": "#1e88e5",
+    "g": 1
+   }
+  },
+  "3": {
+   "n": "Lea Imhof",
+   "d": "25 · teaching assistant",
+   "av": {
+    "s": "#d9a37c",
+    "h": "#c47d2c",
+    "hs": "long",
+    "c": "#43a047"
+   }
+  },
+  "4": {
+   "n": "Ramon Dietrich",
+   "d": "29 · teaching assistant",
+   "av": {
+    "s": "#c98e66",
+    "h": "#111",
+    "hs": "short",
+    "c": "#f4511e",
+    "b": 1
+   }
+  },
+  "5": {
+   "n": "Sabine Gut",
+   "d": "48 · secretary",
+   "av": {
+    "s": "#efc19c",
+    "h": "#6d4c41",
+    "hs": "bun",
+    "c": "#8e24aa"
+   }
+  }
+ },
+ "wrong": {
+  "1": "Professor Kern wrote the exam. She printed it on Monday at 10:12, in office hours.",
+  "3": "Lea only viewed the file and printed nothing after hours. Her group did not jump.",
+  "4": "Ramon never opened the exam file.",
+  "5": "Sabine printed room plans and a cover page, never the exam.",
+  "_": "Nothing ties them to the exam file."
+ },
+ "ending": "Timo Baer downloaded the exam late on Thursday, printed two copies at 23:10 and sold them to three students in his own group. All three must resit the exam, and Timo lost his teaching job.",
+ "chapters": [
+  {
+   "n": "Suspicious scores",
+   "skill": {
+    "t": "WITH … AS",
+    "c": "WITH m AS (SELECT student_id, points FROM scores WHERE exam = 'midterm'),\n     f AS (SELECT student_id, points FROM scores WHERE exam = 'final')\nSELECT m.student_id, f.points - m.points\nFROM m JOIN f ON f.student_id = m.student_id;",
+    "r": "Name each step of a query, then combine the steps."
+   }
+  },
+  {
+   "n": "Which group?",
+   "skill": {
+    "t": "WITH + JOIN + GROUP BY",
+    "c": "WITH jumps AS (…)\nSELECT students.grp, COUNT(*)\nFROM jumps JOIN students ON students.id = jumps.student_id\nGROUP BY students.grp;",
+    "r": "A CTE is a table you can join and group."
+   }
+  },
+  {
+   "n": "The printers",
+   "skill": {
+    "t": "OR across times",
+    "c": "SELECT * FROM prints\nWHERE time >= '20:00' OR time < '07:00';",
+    "r": "\"After hours\" is two ranges joined by OR."
+   }
+  },
+  {
+   "n": "Close in",
+   "skill": {
+    "t": "Several CTEs + IN",
+    "c": "WITH a AS (…), p AS (…)\nSELECT name FROM staff\nWHERE username IN (SELECT username FROM a)\n  AND username IN (SELECT username FROM p);",
+    "r": "Build each list, then intersect them."
+   }
+  }
+ ],
+ "steps": [
+  {
+   "ch": 0,
+   "kind": "example",
+   "title": "Very high finals",
+   "say": "Case 8, ETH. The statistics final went suspiciously well for some students. The staff with access to the exam are in your line-up.",
+   "q": "WITH finals AS (\n  SELECT student_id, points FROM scores WHERE exam = 'final'\n)\nSELECT * FROM finals WHERE points > 85;",
+   "read": "First build a table \"finals\" with the final scores, then take the ones above 85.",
+   "explain": "<code>WITH name AS (query)</code> names a query so you can use it like a table below. It makes long queries readable, step by step.",
+   "win": "Three finals above 85: students 2, 3 and 6.",
+   "fx": [
+    {
+     "reveal": 1
+    },
+    {
+     "p": 1,
+     "st": "victim",
+     "tag": "Wrote the exam"
+    }
+   ]
+  },
+  {
+   "ch": 0,
+   "kind": "try",
+   "title": "Weak midterms",
+   "say": "Same pattern for the midterm.",
+   "task": "Using <code>WITH</code>, show <code>student_id</code> and <code>points</code> of midterm scores below 50.",
+   "hint": "<code>WITH mids AS (SELECT student_id, points FROM scores WHERE exam = 'midterm') SELECT * FROM mids WHERE points &lt; 50;</code>",
+   "a": "WITH mids AS (SELECT student_id, points FROM scores WHERE exam = 'midterm') SELECT * FROM mids WHERE points < 50;",
+   "win": "Students 2 and 6 failed the midterm, then aced the final."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "The jump",
+   "say": "Compare midterm and final for every student.",
+   "task": "Show each <code>student_id</code> and the jump: final points minus midterm points.",
+   "learn": "One <code>WITH</code> can define several tables, separated by commas: <code>WITH m AS (…), f AS (…)</code>. Then join them.",
+   "hint": "<code>WITH m AS (… 'midterm'), f AS (… 'final') SELECT m.student_id, f.points - m.points FROM m JOIN f ON f.student_id = m.student_id;</code>",
+   "a": "WITH m AS (SELECT student_id, points FROM scores WHERE exam = 'midterm'), f AS (SELECT student_id, points FROM scores WHERE exam = 'final') SELECT m.student_id, f.points - m.points FROM m JOIN f ON f.student_id = m.student_id;",
+   "win": "Most students moved a few points. Three jumped by 39 or more."
+  },
+  {
+   "ch": 0,
+   "kind": "harder",
+   "title": "Names of the jumpers",
+   "say": "Names, and only big jumps.",
+   "task": "Show the <code>name</code> and jump of every student who improved by more than 30 points.",
+   "hint": "Add <code>JOIN students ON students.id = m.student_id WHERE f.points - m.points &gt; 30</code>.",
+   "a": "WITH m AS (SELECT student_id, points FROM scores WHERE exam = 'midterm'), f AS (SELECT student_id, points FROM scores WHERE exam = 'final') SELECT students.name, f.points - m.points FROM m JOIN f ON f.student_id = m.student_id JOIN students ON students.id = m.student_id WHERE f.points - m.points > 30;",
+   "win": "Ben, Chiara and Fabio. Each jumped by about 40 points.",
+   "fx": [
+    {
+     "e": "jump",
+     "x": "Ben Koch +43, Chiara Pfister +39, Fabio Gerber +45 from midterm to final.",
+     "k": "crime",
+     "l": "Score jumps"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "example",
+   "title": "Jumps per group",
+   "say": "Are the jumpers in the same exercise group?",
+   "q": "WITH m AS (SELECT student_id, points FROM scores WHERE exam = 'midterm'),\n     f AS (SELECT student_id, points FROM scores WHERE exam = 'final'),\n     jumps AS (SELECT m.student_id FROM m JOIN f ON f.student_id = m.student_id WHERE f.points - m.points > 30)\nSELECT students.grp, COUNT(*)\nFROM jumps JOIN students ON students.id = jumps.student_id\nGROUP BY students.grp;",
+   "read": "Build midterms, finals, then the jumpers, and count the jumpers per group.",
+   "explain": "A CTE can use the CTEs defined before it. Each one is a small, readable step.",
+   "win": "All three in group B.",
+   "fx": [
+    {
+     "e": "grp",
+     "x": "All three jumpers are in exercise group B.",
+     "l": "Group B"
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "kind": "try",
+   "title": "Average final per group",
+   "say": "How did each group do on the final overall?",
+   "task": "Show each <code>grp</code> and the average final points of its students.",
+   "hint": "<code>FROM scores JOIN students ON students.id = scores.student_id WHERE scores.exam = 'final' GROUP BY students.grp</code>",
+   "a": "SELECT students.grp, AVG(scores.points) FROM scores JOIN students ON students.id = scores.student_id WHERE scores.exam = 'final' GROUP BY students.grp;",
+   "win": "Group B averages 84. The others are in the 60s and 70s."
+  },
+  {
+   "ch": 1,
+   "kind": "harder",
+   "title": "Group B's assistant",
+   "say": "Each teaching assistant runs one group. Who runs the group of Ben Koch?",
+   "task": "Show the <code>name</code> of the staff member whose <code>grp</code> is the group of 'Ben Koch'.",
+   "hint": "<code>WHERE grp = (SELECT grp FROM students WHERE name = 'Ben Koch')</code>",
+   "a": "SELECT name FROM staff WHERE grp = (SELECT grp FROM students WHERE name = 'Ben Koch');",
+   "win": "Timo Baer runs group B.",
+   "fx": [
+    {
+     "p": 2,
+     "st": "suspect",
+     "tag": "Assistant of group B"
+    },
+    {
+     "p": 3,
+     "tag": "Assistant of group A"
+    },
+    {
+     "p": 4,
+     "tag": "Assistant of group C"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "example",
+   "title": "Who printed the exam?",
+   "say": "Every print job is logged with user and file name.",
+   "q": "SELECT * FROM prints WHERE file LIKE 'final%' ORDER BY date, time;",
+   "read": "Every print job of a file starting with \"final\", in order.",
+   "explain": "Dates and times sort as text, as before.",
+   "win": "The professor on Monday morning. Timo twice, on Thursday at 23:10.",
+   "fx": [
+    {
+     "t": "2026-11-26 23:10",
+     "x": "Two copies of the exam printed by tbaer",
+     "k": "crime"
+    }
+   ]
+  },
+  {
+   "ch": 2,
+   "kind": "try",
+   "title": "After hours",
+   "say": "Who prints at night?",
+   "task": "Show <code>date</code>, <code>time</code>, <code>username</code> and <code>file</code> of print jobs at 20:00 or later, or before 07:00.",
+   "hint": "<code>WHERE time &gt;= '20:00' OR time &lt; '07:00'</code>",
+   "a": "SELECT date, time, username, file FROM prints WHERE time >= '20:00' OR time < '07:00';",
+   "win": "Only tbaer, twice."
+  },
+  {
+   "ch": 2,
+   "kind": "harder",
+   "title": "Night printers, counted",
+   "say": "Wrap it in a CTE and count per user.",
+   "task": "Using <code>WITH</code>, show each <code>username</code> and the number of their print jobs after hours.",
+   "hint": "<code>WITH night AS (SELECT * FROM prints WHERE time &gt;= '20:00' OR time &lt; '07:00') SELECT username, COUNT(*) FROM night GROUP BY username;</code>",
+   "a": "WITH night AS (SELECT * FROM prints WHERE time >= '20:00' OR time < '07:00') SELECT username, COUNT(*) FROM night GROUP BY username;",
+   "win": "tbaer: 2. Nobody else prints at night.",
+   "fx": [
+    {
+     "p": 2,
+     "tag": "Printed the exam twice at 23:10"
+    },
+    {
+     "p": 5,
+     "st": "cleared",
+     "tag": "Only office-hours print jobs"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "example",
+   "title": "Who opened the file?",
+   "say": "The file server logs every access.",
+   "q": "SELECT staff.name, access.date, access.time, access.action\nFROM access\nJOIN staff ON staff.username = access.username\nWHERE access.file = 'final_exam_v3.pdf';",
+   "read": "Every access to the exam file, with the name of who did it.",
+   "explain": "JOINs work on text columns like username just as well as on numbers.",
+   "win": "Ursula twice, Lea once, and Timo downloaded it at 22:58 on Thursday.",
+   "fx": [
+    {
+     "t": "2026-11-26 22:58",
+     "x": "Exam file downloaded by tbaer"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "try",
+   "title": "Not the professor",
+   "say": "Leave out the professor.",
+   "task": "Show <code>name</code>, <code>date</code> and <code>action</code> of exam-file accesses by staff whose role is not 'professor'.",
+   "hint": "Example query plus <code>AND staff.role &lt;&gt; 'professor'</code>.",
+   "a": "SELECT staff.name, access.date, access.action FROM access JOIN staff ON staff.username = access.username WHERE access.file = 'final_exam_v3.pdf' AND staff.role <> 'professor';",
+   "win": "Lea viewed it on Tuesday. Timo downloaded it on Thursday night.",
+   "fx": [
+    {
+     "p": 3,
+     "tag": "Viewed the exam on Tuesday"
+    },
+    {
+     "p": 4,
+     "st": "cleared",
+     "tag": "Never opened the exam"
+    }
+   ]
+  },
+  {
+   "ch": 3,
+   "kind": "harder",
+   "title": "Downloaded and printed",
+   "say": "Last query. Who downloaded the exam <b>and</b> printed it after hours?",
+   "task": "Using two CTEs, show the <code>name</code> of staff who downloaded 'final_exam_v3.pdf' and printed it at 20:00 or later.",
+   "hint": "<code>WITH a AS (SELECT username FROM access WHERE file = '…' AND action = 'download'), p AS (SELECT username FROM prints WHERE file = '…' AND time &gt;= '20:00') SELECT name FROM staff WHERE username IN (SELECT username FROM a) AND username IN (SELECT username FROM p);</code>",
+   "a": "WITH a AS (SELECT username FROM access WHERE file = 'final_exam_v3.pdf' AND action = 'download'), p AS (SELECT username FROM prints WHERE file = 'final_exam_v3.pdf' AND time >= '20:00') SELECT name FROM staff WHERE username IN (SELECT username FROM a) AND username IN (SELECT username FROM p);",
+   "win": "One name. Make the arrest.",
+   "fx": [
+    {
+     "p": 2,
+     "st": "prime",
+     "tag": "Downloaded and printed the exam at night"
+    },
+    {
+     "p": 3,
+     "st": "cleared",
+     "tag": "Only viewed it, printed nothing"
+    }
+   ]
+  }
+ ]
+}
