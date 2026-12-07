@@ -110,8 +110,8 @@
     return null;
   }
 
-  // The example query as HTML, with the parts the answer changes marked.
-  function markDiff(ex, ans) {
+  // Character ranges of the example that the answer changes: [[start, end], ...]. Empty when nearly everything changes.
+  function markRanges(ex, ans) {
     const tok = s => { const out = []; const re = /'(?:[^']|'')*'|\w+|[^\s\w]/g; let m; while ((m = re.exec(s))) out.push({v: m[0].toLowerCase(), at: m.index, len: m[0].length}); return out; };
     const a = tok(ex), b = tok(ans), L = Array.from({length: a.length + 1}, () => new Array(b.length + 1).fill(0));
     for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i].v === b[j].v ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
@@ -121,11 +121,17 @@
     const orig = new Set(keep);
     a.forEach((t, n) => { if (orig.has(n) && /^[^\w']$/.test(t.v) && n > 0 && !orig.has(n - 1) && n + 1 < a.length && !orig.has(n + 1)) keep.delete(n); });
     const changed = a.length - keep.size;
-    if (!changed || changed > a.length * 0.4) return {html: esc(ex), marked: false};
-    let h = '', last = 0;
-    a.forEach((t, n) => { if (keep.has(n)) return; h += esc(ex.slice(last, t.at)) + '<mark>' + esc(ex.substr(t.at, t.len)) + '</mark>'; last = t.at + t.len; });
-    return {html: (h + esc(ex.slice(last))).replace(/<\/mark>(\s*)<mark>/g, '$1'), marked: true};
+    if (!changed || changed > a.length * 0.4) return {ranges: [], marked: false};
+    const ranges = [];
+    a.forEach((t, n) => { if (keep.has(n)) return; const last = ranges[ranges.length - 1]; if (last && !ex.slice(last[1], t.at).trim()) last[1] = t.at + t.len; else ranges.push([t.at, t.at + t.len]); });
+    return {ranges, marked: true};
+  }
+  // The example query as HTML, with the changed parts in <mark>.
+  function markDiff(ex, ans) {
+    const {ranges, marked} = markRanges(ex, ans); let h = '', last = 0;
+    for (const [s, e] of ranges) { h += esc(ex.slice(last, s)) + '<mark>' + esc(ex.slice(s, e)) + '</mark>'; last = e; }
+    return {html: h + esc(ex.slice(last)), marked};
   }
 
-  Object.assign(root, {sqlShape, sqlCoach, markDiff});
+  Object.assign(root, {sqlShape, sqlCoach, markDiff, markRanges});
 })(typeof window !== 'undefined' ? window : globalThis);
