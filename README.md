@@ -32,3 +32,7 @@ Each step has a `kind`:
 - `try` and `harder`: the player writes a query, and the result must match the one from `a`. Rows are compared in any order, unless `ordered` is set.
 
 `fx` lists what a solved step adds to the notes: evidence (`e`), a timeline entry (`t`), or a tag or status on a person (`p`).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
