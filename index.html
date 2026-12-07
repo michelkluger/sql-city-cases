@@ -58,7 +58,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,360px) minm
 @media(min-width:1100px) and (min-height:660px){body{height:100vh;overflow:hidden}main.game{align-items:stretch}main.game>.col{overflow:auto;min-height:0;padding-right:4px}}
 @media(max-width:1099px){.top{grid-template-columns:minmax(0,1fr) auto}.stops{grid-column:1/-1;grid-row:2}main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.notes{grid-column:1/-1}}
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}.xp{width:90px}}
-.box,.ev>div,.np,.bp,.bcard,.res{--ink:#2b241d;--mute:#6f6253;--soft:#ece3cd;--line:#d9ccb0;--bg:#f7f0e0;--red:#c4001a;--blue:#1f4f9c;--green:#1d6b3f;--gold:#9a6a00;color-scheme:light;color:var(--ink)}
+.box,.ev>div,.np,.res{--ink:#2b241d;--mute:#6f6253;--soft:#ece3cd;--line:#d9ccb0;--bg:#f7f0e0;--red:#c4001a;--blue:#1f4f9c;--green:#1d6b3f;--gold:#9a6a00;color-scheme:light;color:var(--ink)}
 .ch{display:flex;gap:12px;align-items:center}
 .ch .num{font-size:54px;font-weight:800;color:var(--red);line-height:.8}
 .ch>div{flex:1}
@@ -209,33 +209,13 @@ dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 32px))
 dialog::backdrop{background:rgba(0,0,0,.5)}
 /* dock the result dialog over the task column so the query result stays visible */
 @media(min-width:721px){dialog{margin:0;left:16px;top:80px;width:min(380px,calc(50vw - 24px))}dialog::backdrop{background:rgba(0,0,0,.15)}}
-.boardbtn{width:100%;font-weight:700;border:2px solid var(--ink)}
-dialog.board{margin:16px;left:0;top:0;width:calc(100vw - 32px);max-width:none;height:calc(100vh - 32px);max-height:none;display:none;grid-template-rows:auto minmax(0,1fr)}
-dialog.board[open]{display:grid}
-.board>header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#e2001a;color:#fff;padding:12px 20px}
-.board>header h2{font-size:26px;font-weight:800}.board>header small{font-weight:600;opacity:.9}
-.board>header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
-dialog.board{background-color:#9c7449;background-image:radial-gradient(rgba(0,0,0,.14) 1px,transparent 1.6px),radial-gradient(rgba(255,235,200,.12) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
-.bgrid{position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:26px;padding:16px 22px;min-height:0}
-.bgrid section{display:grid;gap:10px;align-content:start;min-height:0}
-.bgrid h3{justify-self:start;font:700 24px/1.1 Caveat,cursive;color:#2b241d;background:rgba(255,250,232,.88);padding:2px 12px;transform:rotate(-2deg);box-shadow:0 2px 4px rgba(0,0,0,.25)}
-.bpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.bp{--bg:#fbfaf6;display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;background:var(--bg);padding:7px 10px 8px 7px;font-size:13px;line-height:1.3;box-shadow:0 8px 16px rgba(0,0,0,.35);transform:rotate(-.7deg)}
-.bp:nth-child(even){transform:rotate(.6deg)}
-.bp svg{width:54px;height:54px;outline:3px solid var(--ring,transparent);outline-offset:-3px}
-.bp b{display:flex;justify-content:space-between;gap:6px;font:700 21px/1 Caveat,cursive}
-.bp small{color:var(--mute);display:block;margin-top:2px}
-.bp ul{margin:3px 0 0;padding-left:15px}
-.bp .tg{font:800 10px "Inter Tight",sans-serif;padding:2px 6px;border-radius:3px;color:var(--ring);border:2px solid var(--ring);text-transform:uppercase;align-self:start;transform:rotate(-6deg)}
-.bp.victim,.bp.witness{--ring:var(--blue)}.bp.suspect,.bp.prime{--ring:var(--red)}.bp.cleared{--ring:var(--green)}.bp.cleared svg,.bp.cleared ul{opacity:.55}
-.bcard{background:#fbfaf6 repeating-linear-gradient(transparent 0 25px,#cfe0ef 25px 26px);padding:10px 14px 12px;box-shadow:0 8px 16px rgba(0,0,0,.35);transform:rotate(.6deg)}
-.bcard .tl{border-left-color:#e7a0a8}
-.bcard .tl li{line-height:1.35}
-.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
-.bgrid section{position:relative;z-index:1}
-.strings path{fill:none;stroke:#c8102e;stroke-width:1.8;opacity:.8;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
-.strings circle{fill:#c8102e}
-@media(max-width:1000px){.bgrid{grid-template-columns:minmax(0,1fr)}dialog.board{overflow:auto}}
+.ev>div{cursor:pointer}
+.ev>div.mini{display:flex;gap:8px;align-items:baseline;padding:6px 10px;transform:none}
+.ev>div.mini::before{display:none}
+.ev>div.mini b{display:inline;margin:0;white-space:nowrap;flex:none}
+.ev>div.mini span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl.mini{gap:1px}.tl.mini li{font-size:13px}.tl.mini li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .front{min-height:0;padding:0;border:0;font:600 12px Inter,sans-serif;text-decoration:underline;opacity:.85}
 .arr{position:relative;width:124px;margin:0 auto 12px;background:#fbfaf6;padding:8px 8px 26px;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .arr svg{width:108px;height:108px;display:block}
 .arr span{position:absolute;left:50%;top:44%;font:800 20px "Inter Tight",sans-serif;letter-spacing:.04em;color:#e2001a;border:3px solid #e2001a;padding:1px 8px;border-radius:4px;background:rgba(255,255,255,.85);transform:translate(-50%,-50%) rotate(-14deg);animation:slam .5s .35s cubic-bezier(.3,1.6,.5,1) both}
@@ -315,7 +295,7 @@ dialog.news::backdrop{background:rgba(0,0,0,.6)}
 .ev>div:has(>b.new){animation:fl 1.4s}
 .tl span.new{display:inline-block;animation:tin .5s}
 @media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}.stops{grid-row:auto}.brand h1{font-size:19px}.stats{gap:4px 14px}.face{width:66px}.face svg{width:42px;height:42px}.lineup .lb{width:70px}.face{flex:0 0 auto;grid-template-columns:36px;padding:4px}.face svg{width:36px;height:36px}.face .fi{display:none}}
-@media(min-width:1100px) and (max-height:820px){.bp svg{width:40px;height:40px}.bp{grid-template-columns:40px minmax(0,1fr);padding:5px 8px 6px 5px;line-height:1.2}.bpl{gap:8px}.bp b{font-size:19px}.bgrid{padding:10px 20px;gap:20px}main{padding:10px 14px;gap:12px}.col{gap:9px}.ch .num{font-size:40px}.ch h2{font-size:19px}.bub{font-size:14px;padding:7px 10px}.vo{grid-template-columns:34px minmax(0,1fr)}.vo svg{width:34px;height:34px}.tasktext{font-size:16px}.box h3{font-size:18px}.box>div{padding:9px 14px 11px;gap:7px}.box>header{padding:9px 14px 6px;font-size:14px}.idea{font-size:14px;padding:7px 10px}button{min-height:38px}.res td{padding-top:1px;padding-bottom:1px}.trow button{font-size:12px;line-height:1.45}.face svg{width:36px;height:36px}.face{padding:4px 8px 4px 4px;grid-template-columns:36px minmax(0,1fr)}.face .lt{-webkit-line-clamp:1}.lineup{padding:6px 12px}.edw pre,.edw textarea{font-size:15px;padding:9px 12px}.won{padding:10px 12px;gap:6px}.won .wt b{font-size:22px}}
+@media(min-width:1100px) and (max-height:820px){main{padding:10px 14px;gap:12px}.col{gap:9px}.ch .num{font-size:40px}.ch h2{font-size:19px}.bub{font-size:14px;padding:7px 10px}.vo{grid-template-columns:34px minmax(0,1fr)}.vo svg{width:34px;height:34px}.tasktext{font-size:16px}.box h3{font-size:18px}.box>div{padding:9px 14px 11px;gap:7px}.box>header{padding:9px 14px 6px;font-size:14px}.idea{font-size:14px;padding:7px 10px}button{min-height:38px}.res td{padding-top:1px;padding-bottom:1px}.trow button{font-size:12px;line-height:1.45}.face svg{width:36px;height:36px}.face{padding:4px 8px 4px 4px;grid-template-columns:36px minmax(0,1fr)}.face .lt{-webkit-line-clamp:1}.lineup{padding:6px 12px}.edw pre,.edw textarea{font-size:15px;padding:9px 12px}.won{padding:10px 12px;gap:6px}.won .wt b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -325,7 +305,6 @@ dialog.news::backdrop{background:rgba(0,0,0,.6)}
 <nav class="lineup" id="lineup" aria-label="Suspect line-up" hidden></nav>
 <div id="pop" role="dialog" aria-label="Person details" hidden></div>
 <dialog id="dlg" aria-label="Step result"></dialog>
-<dialog id="bd" class="board" aria-label="Case board"></dialog>
 <dialog id="news" class="news" aria-label="Front page"></dialog>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script id="data">window.GAME = {"CASE_FILES":["cases/01-bike.json","cases/02-ghost.json","cases/03-painting.json","cases/04-jeweller.json","cases/05-zoo.json","cases/06-ferry.json","cases/07-parade.json","cases/08-exam.json","cases/09-letten.json","cases/10-trail.json"],"SOON":[],"RANKS":[[0,"Trainee"],[200,"Constable"],[800,"Sergeant"],[1800,"Detective"],[3200,"Inspector"],[5000,"Chief Inspector"],[9200,"Commissioner"]],"BADGES":[["first","First query","Run any query"],["oops","Errors are clues","Read your first error message"],["tinker","Tinkerer","Change an example and run it"],["explorer","Explorer","Query every table in a case"],["streak","Sharp eye","5 perfect solves in a row"],["clean","Clean stop","Every step of a stop at 3 stars"],["join3","Triple join","Join three tables in one query"],["ghost","Ghost hunter","Use LEFT JOIN with IS NULL"],["closed","Case closed","Close any case"],["nodoubt","No doubt","Arrest the culprit on the first try"],["two","Double act","Close two cases"],["cte","Step by step","Use WITH in a query"],["sets","Set theory","Use UNION, EXCEPT or INTERSECT"],["window","Through the window","Use a window function (OVER)"],["all","Ten for ten","Close all ten cases"]],"VOGEL":{"s":"#f0c4a0","h":"#b8452a","hs":"bob","c":"#111","g":1}};</script>
@@ -342,7 +321,7 @@ const STAMP = {victim: 'Victim', witness: 'Witness', suspect: 'Suspect', cleared
 const KEY = 'sql-city-cases-v3';
 const fresh = () => ({cid: null, cs: {}, xp: 0, badges: [], seen: {}, streak: 0, tab: 'notes'});
 const freshCase = () => ({i: 0, max: 0, done: {}, fails: 0, hint: 0, shown: 0, view: 'step', caught: 0, wrong: 0, last: -1, draft: null, react: null, t0: 0});
-let S = fresh(), SQL = null, DB = null, pop = null, lastReact = null;
+let S = fresh(), SQL = null, DB = null, pop = null, lastReact = null, openClue = null;
 const C = () => CASES.find(c => c.id === S.cid);
 const K = () => S.cs[S.cid] || (S.cs[S.cid] = freshCase());
 const ST = () => C().steps[K().i];
@@ -460,22 +439,6 @@ function showNews() {
     vogel('Case ' + c.n + ' is yours. ' + c.steps[0].say) + '<div class="acts"><button class="go" id="npgo">Open the case file →</button></div></div>';
   d.showModal(); $('#npgo').focus();
 }
-// Red string from each person on the board to every note that names them.
-function drawStrings() {
-  const g = $('#bd .bgrid'); if (!g) return;
-  const old = g.querySelector('.strings'); if (old) old.remove();
-  const R = g.getBoundingClientRect(), L = C().lineup; let p = '';
-  g.querySelectorAll('.bp[data-p]').forEach(card => {
-    const nm = L[card.dataset.p].n, first = nm.split(' ')[0], re = new RegExp('\\b(' + nm + '|' + first + ')\\b');
-    const a = card.getBoundingClientRect(), ax = a.right - R.left - 6, ay = a.top - R.top + 18;
-    g.querySelectorAll('.ev>div, .bcard li').forEach(n => {
-      if (!re.test(n.textContent)) return;
-      const b = n.getBoundingClientRect(), bx = b.left - R.left + 6, by = b.top - R.top + 12;
-      p += '<path d="M' + ax + ' ' + ay + 'Q' + ((ax + bx) / 2) + ' ' + (Math.max(ay, by) + 40) + ' ' + bx + ' ' + by + '"/><circle cx="' + ax + '" cy="' + ay + '" r="3.5"/><circle cx="' + bx + '" cy="' + by + '" r="3.5"/>';
-    });
-  });
-  g.insertAdjacentHTML('beforeend', '<svg class="strings" aria-hidden="true">' + p + '</svg>');
-}
 const facts = t => String(t).replace(/\[([^\]]+)\]\((\w+)\)/g, '<button class="fact" data-ref="$2">$1</button>');
 const vogel = (txt, cls) => '<div class="vo">' + av(G.VOGEL) + '<div class="bub ' + (cls || '') + '"><b>Kommissarin Vogel</b><span class="tx">' + facts(txt) + '</span></div></div>';
 const starStr = (n, max) => '★'.repeat(n) + '<span>' + '★'.repeat(Math.max(0, max - n)) + '</span>';
@@ -522,7 +485,7 @@ function board() {
 function renderTop() {
   const r = rankIx(S.xp), nx = RANKS[r + 1];
   const pct = nx ? Math.round((S.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) * 100) : 100;
-  $('#brand').innerHTML = S.cid ? '<button id="files">All cases</button><h1><small>Case ' + C().n + ' of 10</small>' + esc(C().title) + '</h1>' : '<h1><small>Zürich police</small>City case files</h1>';
+  $('#brand').innerHTML = S.cid ? '<button id="files">All cases</button><h1><small>Case ' + C().n + ' of 10 · <button class="front" id="front">front page</button></small>' + esc(C().title) + '</h1>' : '<h1><small>Zürich police</small>City case files</h1>';
   $('#stats').innerHTML = '<div class="rank">' + shield(r) + '<div><b>' + RANKS[r][1] + '</b><small>' + S.xp + ' XP' + (nx ? ' · ' + (nx[0] - S.xp) + ' to ' + nx[1] : '') + '</small><div class="xp"><i style="width:' + pct + '%"></i></div></div></div>' +
     '<div class="pill">★ ' + starsAll() + '</div><div class="pill">' + S.badges.length + '<span> / ' + BADGES.length + ' badges</span></div>';
   const ol = $('#stops');
@@ -640,32 +603,19 @@ function renderNotes() {
   const tabs = [['notes', 'Notes ' + (B.ev.length + B.tl.length)], ['sk', 'Skills ' + done.length], ['bd', 'Badges ' + S.badges.length]];
   let h = '<div class="tabs" role="tablist">' + tabs.map(t => '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>';
   if (S.tab === 'notes') {
-    // the sidebar keeps the newest clues only, so it never scrolls; the full board is one click away
-    const all = B.ev.map(e => ({i: e.i, h: '<div id="ref-' + e.id + '" class="' + e.k + '"><b class="' + (e.nw ? 'new' : '') + '">' + esc(e.l) + '</b>' + esc(e.x) + '</div>'}))
-      .concat(B.tl.map(t => ({i: t.i, h: '<div class="' + (t.k === 'crime' ? 'crime' : '') + '"><b class="' + (t.nw ? 'new' : '') + '">Timeline · ' + esc(t.t) + '</b>' + esc(t.x) + '</div>'})))
-      .sort((a, b) => b.i - a.i), n = all.length;
-    h += '<div class="sec"><h3>Newest clues</h3>' + (n ? '<div class="ev" id="clues">' + all.map(x => x.h).join('') + '</div>' : '<p class="worth">Nothing yet. Solve steps to find evidence.</p>') + '</div>' +
-      (n ? '<button class="boardbtn" id="board">Open the case board · ' + n + ' clue' + (n === 1 ? '' : 's') + '</button>' : '');
+    const ev = [...B.ev].sort((a, b) => b.i - a.i);
+    h += '<div class="sec"><h3>Evidence</h3>' + (ev.length ? '<div class="ev" id="clues">' + ev.map(e => '<div id="ref-' + e.id + '" class="' + e.k + (openClue === 'ref-' + e.id ? ' open' : '') + '" title="' + esc(e.l + ': ' + e.x) + '"><b class="' + (e.nw ? 'new' : '') + '">' + esc(e.l) + '</b><span>' + esc(e.x) + '</span></div>').join('') + '</div>' : '<p class="worth">Nothing yet. Solve steps to find evidence.</p>') + '</div>';
+    if (B.tl.length) h += '<div class="sec"><h3>Timeline</h3><ol class="tl" id="tline">' + B.tl.map(t => '<li class="' + t.k + '" title="' + esc(t.t + ' ' + t.x) + '"><b>' + esc(t.t) + '</b><span class="' + (t.nw ? 'new' : '') + '">' + esc(t.x) + '</span></li>').join('') + '</ol></div>';
   } else if (S.tab === 'sk') {
     h += done.length ? done.map(x => '<div class="skill"><b>' + esc(x.skill.t) + ' · ' + esc(x.skill.r) + '</b><code>' + esc(x.skill.c).replace(/\n/g, '<br>') + '</code></div>').join('') : '<p class="worth">Clear a stop to unlock its skill card. Together they become your SQL cheat sheet.</p>';
   } else {
     h += '<div class="bdg">' + BADGES.map(b => '<div class="' + (S.badges.includes(b[0]) ? '' : 'off') + '">' + medal(S.badges.includes(b[0])) + '<b>' + esc(b[1]) + '</b>' + esc(b[2]) + '</div>').join('') + '</div>';
   }
   $('#nb').innerHTML = h;
-  // show as many newest clues as fit without scrolling; the board holds the rest
-  const col = $('#notes'), list = $('#clues');
-  if (list) { const it = [...list.children]; while (col.scrollHeight > col.clientHeight + 1 && it.length > 1) it.pop().remove(); }
-}
-function openBoard() {
-  const B = board(), c = C(), L = c.lineup, ids = Object.keys(L);
-  const ppl = ids.map(id => { const P = B.p[id] || {tags: [], st: ''}, p = L[id], st = P.st === 'caught' ? 'prime' : P.st;
-    return '<div class="bp ' + st + '" data-p="' + id + '">' + av(p.av) + '<div><b>' + esc(p.n) + (P.st ? ' <span class="tg">' + STAMP[P.st] + '</span>' : '') + '</b><small>' + esc(p.d) + (WHO[S.cid][id] ? ' · ' + esc(WHO[S.cid][id]) : '') + '</small>' + (P.tags.length ? '<ul>' + P.tags.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</div></div>'; }).join('');
-  const d = $('#bd');
-  d.innerHTML = '<header><div><small>Case ' + c.n + ' · case board</small><h2>' + esc(c.title) + '</h2></div><div class="acts"><button id="front">Front page</button><button id="closeboard">Close</button></div></header>' +
-    '<div class="bgrid"><section><h3>People</h3><div class="bpl">' + (B.reveal ? ppl : '<p class="worth">The line-up is not known yet.</p>') + '</div></section>' +
-    '<section><h3>Evidence</h3><div class="ev">' + (B.ev.map(e => '<div class="' + e.k + '"><b>' + esc(e.l) + '</b>' + esc(e.x) + '</div>').join('') || '<p class="worth">None yet.</p>') + '</div></section>' +
-    '<section><h3>Timeline</h3>' + (B.tl.length ? '<div class="bcard"><ol class="tl">' + B.tl.map(t => '<li class="' + t.k + '"><b>' + esc(t.t) + '</b><span>' + esc(t.x) + '</span></li>').join('') + '</ol></div>' : '<p class="worth">None yet.</p>') + '</section></div>';
-  d.showModal(); requestAnimationFrame(drawStrings);
+  // Everything stays on screen: the oldest notes shrink to one line (click to open), then the timeline does.
+  const col = $('#notes'), over = () => col.scrollHeight > col.clientHeight + 1;
+  [...document.querySelectorAll('#clues > div')].reverse().forEach(n => { if (over() && !n.classList.contains('open')) n.classList.add('mini'); });
+  if (over() && $('#tline')) $('#tline').classList.add('mini');
 }
 function renderSchema() {
   const seen = S.seen[S.cid] || [];
@@ -881,6 +831,8 @@ const COLS = {}, WHO = {};
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (pop !== null && !e.target.closest('#pop') && !(b && b.dataset.face)) closePop();
+  const clue = !b && e.target.closest('#clues > div');
+  if (clue) { openClue = openClue === clue.id ? null : clue.id; renderNotes(); return; }
   if (!b) return;
   const id = b.id, d = b.dataset, k = S.cid ? K() : null;
   if (id === 'run') run();
@@ -888,10 +840,8 @@ document.addEventListener('click', e => {
   else if (id === 'reset') setQ(ST().q || (ST().kind === 'try' && exampleFor() ? exampleFor().q : ''));
   else if (id === 'next') next();  else if (id === 'prev') go(k.i - 1);
   else if (id === 'stay') closeDlg();
-  else if (id === 'board') openBoard();
-  else if (id === 'closeboard') $('#bd').close();
   else if (id === 'npgo') $('#news').close();
-  else if (id === 'front') { $('#bd').close(); showNews(); }
+  else if (id === 'front') showNews();
   else if (id === 'hint') { k.hint = 1; logEv('hint', {secs: secs()}); renderMis(); save(); }
   else if (id === 'ans') { k.shown = 1; logEv('answer', {secs: secs()}); setQ(ST().a.replace(/ (FROM|LEFT JOIN|JOIN|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|AND id) /g, '\n$1 ')); k.react = {k: '', x: 'Here is one way to write it. Read it aloud, then run it.'}; renderMis(); save(); }
   else if (id === 'files' || id === 'files2') { closeDlg(); S.cid = null; $('#main').innerHTML = ''; render(); }
@@ -902,7 +852,7 @@ document.addEventListener('click', e => {
   else if (d.accuse) accuse(d.accuse);
   else if (d.ref) {
     if (/^p\d+$/.test(d.ref)) { openPop(d.ref.slice(1)); return; }
-    S.tab = 'notes'; renderNotes();
+    S.tab = 'notes'; openClue = 'ref-' + d.ref; renderNotes();
     const el = document.getElementById('ref-' + d.ref);
     if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   }
@@ -910,7 +860,7 @@ document.addEventListener('click', e => {
   else if (d.t) { setQ('SELECT * FROM ' + d.t + ';'); run(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
-addEventListener('resize', () => { closePop(); if (S.cid && $('#nb')) renderNotes(); if ($('#bd').open) drawStrings(); });
+addEventListener('resize', () => { closePop(); if (S.cid && $('#nb')) renderNotes(); });
 
 function start(data) {
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
