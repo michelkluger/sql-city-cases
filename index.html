@@ -54,7 +54,7 @@ button.go:hover:not(:disabled){filter:brightness(.92);border-color:var(--red)}
 .pill{font-weight:700;font-size:15px;white-space:nowrap}
 .pill span{opacity:.8;font-weight:600;font-size:12px}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr) minmax(0,320px);gap:16px;padding:14px 16px;align-items:start}
-.col{display:grid;gap:12px;align-content:start}
+.col{display:grid;gap:12px;align-content:start;grid-auto-rows:max-content}
 @media(min-width:1100px) and (min-height:660px){body{height:100vh;overflow:hidden}main.game{align-items:stretch}main.game>.col{overflow:auto;min-height:0;padding-right:4px}}
 @media(max-width:1099px){.top{grid-template-columns:minmax(0,1fr) auto}.stops{grid-column:1/-1;grid-row:2}main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.notes{grid-column:1/-1}}
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}.xp{width:90px}}
@@ -82,11 +82,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minm
 .tasktext{font-size:18px;font-weight:600;line-height:1.4}
 .idea{border:1.5px dashed var(--ink);border-radius:10px;padding:9px 12px;font-size:15px}
 .idea b{display:block;font-size:12px;color:var(--red)}
-.exref{border:1.5px dashed var(--line);border-radius:10px;padding:9px 12px;display:grid;gap:6px;justify-items:start}
-.exref b{font-size:12px;color:var(--mute)}
-.exref pre{margin:0;width:100%;box-sizing:border-box;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.exref mark,.exref b mark{background:#ffd34d;color:#111;border-radius:3px;padding:0 2px}
-.exref button{font-size:13px;padding:5px 10px}
+.box.exref{border-color:var(--line)}
+.box.exref>header{background:var(--soft);color:var(--mute)}
+.exref mark{background:#ffd34d;color:#111;border-radius:3px;padding:0 2px}
 .shape{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:0 0 6px;font:600 11px ui-monospace,Consolas,monospace;color:var(--mute)}
 .shape i{font-style:normal;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
 .shape i.on{color:var(--ink);border-color:var(--ink)}
@@ -424,12 +422,11 @@ function renderMis() {
       '<div class="read"><b>Read it aloud</b>' + s.read + '</div><p>' + s.explain + '</p>' +
       '<div class="acts"><button class="go" id="runex">' + (d ? 'Run it again' : 'Run the example') + '</button></div><p class="worth">Then change something in the editor and run it again, to see what happens.</p></div></div>';
   } else {
-    h += '<div class="box task"><header><span>Your task' + (s.kind === 'harder' ? ': harder' : ': similar to the example') + '</span><span>' + (d ? '★'.repeat(d[0]) + ' solved' : '') + '</span></header><div><h3>' + s.title + '</h3><p class="tasktext">' + facts(s.task) + '</p>' +
-      exRef(s) +
+    h += '<div class="box task"><header><span>Your mission' + (s.kind === 'harder' ? ' · harder' : '') + '</span><span>' + (d ? '★'.repeat(d[0]) + ' solved' : '') + '</span></header><div><h3>' + s.title + '</h3><p class="tasktext">' + facts(s.task) + '</p>' +
       (s.learn ? '<div class="idea"><b>New idea</b>' + s.learn + '</div>' : '') +
       (d ? '' : '<p class="worth">Worth <em>' + '★'.repeat(pot) + '</em> · ' + BASE[s.kind] * pot + ' XP' + (k.fails ? ' · ' + k.fails + ' miss' + (k.fails > 1 ? 'es' : '') : '') + '</p>') +
       (k.hint && !d ? '<div class="hint"><b>Hint:</b> ' + s.hint + '</div>' : '') +
-      (d ? '' : '<div class="acts"><button id="hint"' + (k.hint ? ' disabled' : '') + '>Hint (−1 ★)</button>' + (k.fails >= 2 ? '<button id="ans">Show answer</button>' : '') + '</div>') + '</div></div>';
+      (d ? '' : '<div class="acts"><button id="hint"' + (k.hint ? ' disabled' : '') + '>Hint (−1 ★)</button>' + (k.fails >= 2 ? '<button id="ans">Show answer</button>' : '') + '</div>') + '</div></div>' + (d ? '' : exRef(s));
   }
   h += '<div class="acts">' + (k.i > 0 ? '<button id="prev">Back</button>' : '') + (d && !w ? '<button class="go" id="next">' + nextLabel() + '</button>' : '') + '</div>';
   $('#mis').innerHTML = h;
@@ -444,7 +441,7 @@ function exampleFor() {
 function exRef(s) {
   const ex = exampleFor(); if (!ex) return '';
   const d = markDiff(ex.q, s.a);
-  return '<div class="exref"><b>The example you ran' + (d.marked ? ': change the <mark>marked</mark> parts' : ': use it as a pattern') + '</b><pre>' + d.html + '</pre><button id="fromex">Start from the example</button></div>';
+  return '<div class="box exref"><header><span>Pattern: the example you ran</span></header><div><pre>' + d.html + '</pre><p class="worth">' + (d.marked ? 'Change the <mark>marked</mark> parts to fit your mission.' : 'Use it as a starting point for your mission.') + '</p><div class="acts"><button id="fromex">Copy it into the editor</button></div></div></div>';
 }
 function nextLabel() {
   const c = C(), k = K(), s = ST(), ids = chSteps(s.ch);
